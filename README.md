@@ -41,3 +41,15 @@ If `JAVA_HOME` points to a missing JDK, set it to a valid JDK 17+ first.
 - **Money is `NUMERIC(10,2)`** in the database, and `BigDecimal` in code.
 - **Students are deactivated, never deleted**, because dues reference them. An inactive student keeps their fee history.
 - Seed rows use fixed ids, so the sequences are moved past them with `setval`.
+
+## Authentication (Step 3)
+- `POST /api/auth/login` (public) returns `{token, username, role}`. The JWT is signed with HS384 using `JWT_SECRET` and expires after `JWT_EXPIRATION_MINUTES` (default 60).
+- Send it on every other request as `Authorization: Bearer <token>`.
+- **`POST /api/auth/register` is admin-only (assumption).** The brief asks for register, but an open endpoint would let anyone make themselves ADMIN and read children's and parents' data. A logged-in admin creates further admins. Use the seeded `admin` account first. A reviewer can call it via Swagger, Postman or curl.
+- All other endpoints need the ADMIN role, enforced on the server in `SecurityConfig`.
+- Passwords are hashed with BCrypt. API responses use DTOs (`UserResponse`), so the hash is never returned.
+- Login failure gives the same message for "unknown user" and "wrong password".
+- The JWT filter reloads the user from the database on each request, so a token for a deleted user stops working.
+- Sessions are stateless and CSRF is disabled, because the token goes in a header and not a cookie.
+- Library added: **jjwt** (JWT signing and parsing). Spring has no built-in way to create JWTs, and this is the smallest option.
+- `/error` is permitted, so Spring's internal error forwards keep their real status (400, 404, 409) and don't turn into 401.
