@@ -162,3 +162,16 @@ Returns `{month, totalDue, collected, pending}`, where `pending = totalDue - col
 - `DueBalanceTest`: due date is the 10th, not overdue on or before the 10th, overdue from the 11th, a fully paid due is never overdue.
 - `ReportServiceTest` (Mockito + fixed clock): rows carry outstanding, status and the overdue flag, filters and paging reach the query, dashboard arithmetic, empty month gives zeros.
 - `ReportIntegrationTest` (real database, seed data): 8 of November's 11 dues are listed, outstanding = due - paid for every row, **dashboard and report agree exactly** (13200.00 due, 6400.00 collected, 6800.00 pending), batch and student filters, month filter, paging.
+
+## Student fee history (Step 9)
+`GET /api/students/{id}/fee-history` returns the student's totals (`totalDue`, `totalPaid`, `totalOutstanding`) and a `dues` list. Each entry has `{dueId, month, batchId, batchName, amount, paid, outstanding, status, dueDate, overdue, payments: [{paymentId, receiptNumber, amount, paidOn, mode}]}`.
+
+- **Order:** oldest month first (chronological), then batch name. Payments inside a due are oldest first. The history page can reverse the list if it wants the newest on top.
+- **Payments are nested inside the due they belong to**, which is how the page reads (a month, its balance, and what was paid towards it).
+- **Inactive students keep their history** (this is the reason students are deactivated and never deleted). A student with no dues gets an empty list and zero totals. An unknown student gives 404.
+- **Same rules as everywhere else:** each entry's balance and status come from `DueBalance`, and `overdue` uses the same rule as the pending report (owed and past the 10th). A test checks that a student's history `totalOutstanding` equals the sum of their rows in the pending report, for all 8 seeded students.
+- **Fixed number of queries:** the student, all their dues (with the batch fetch-joined), and the payments of all those dues, which is 3 queries however many dues the student has (no N+1). Payments are grouped by due in memory.
+
+### Tests
+- `FeeHistoryServiceTest` (Mockito + fixed clock): per-due balance, status, payments and overdue flag, totals across dues, empty history, unknown student 404.
+- `FeeHistoryIntegrationTest` (real database, seed): Aarav's months and batches in order with 700 + 300 against his 1200 Science due, an inactive student keeps their history, and history agrees with the pending report for every seeded student.
