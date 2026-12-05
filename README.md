@@ -18,7 +18,7 @@ If `JAVA_HOME` points to a missing JDK, set it to a valid JDK 17+ first.
 ## Assumptions & decisions (running log)
 - **Spring Boot 3.5.x**, because the brief asks for 3.x (Spring Initializr now only offers 4.x, so the pom is hand-written).
 - **Postgres host port 5433**, to avoid clashing with a native Postgres that may already use 5432.
-- **JVM time zone fixed to Asia/Kolkata** in `FeeTrackerApplication`. Some JDKs send the legacy name `Asia/Calcutta`, which PostgreSQL 16 rejects. It also makes "today" the centre's local date for overdue checks.
+- **JVM time zone fixed to Asia/Kolkata** by `TimeZoneInitializer` (registered in `META-INF/spring.factories`, so it runs for the app and for tests). Some JDKs send the legacy name `Asia/Calcutta`, which PostgreSQL 16 rejects. It also makes "today" the centre's local date for overdue checks.
 - **Hibernate `ddl-auto: validate`**: Flyway owns the schema, Hibernate only checks that entities match.
 - **Config via environment variables** with local-only defaults; real values go in `.env` (git-ignored).
 
@@ -53,3 +53,26 @@ If `JAVA_HOME` points to a missing JDK, set it to a valid JDK 17+ first.
 - Sessions are stateless and CSRF is disabled, because the token goes in a header and not a cookie.
 - Library added: **jjwt** (JWT signing and parsing). Spring has no built-in way to create JWTs, and this is the smallest option.
 - `/error` is permitted, so Spring's internal error forwards keep their real status (400, 404, 409) and don't turn into 401.
+
+## Error handling (Step 4)
+Every error response has the same JSON body: `{timestamp, status, error, message, path}`.
+
+| Status | When |
+|---|---|
+| 400 | Validation failed (message lists each bad field), malformed JSON, bad or missing parameter |
+| 401 | Missing, invalid or expired token; wrong username or password |
+| 403 | Logged in but the role is not allowed |
+| 404 | Resource not found, or unknown URL |
+| 405 | Wrong HTTP method for an endpoint |
+| 409 | Duplicates and business-rule conflicts (`ConflictException`), or a database constraint violation |
+| 500 | Anything unexpected. The client gets a generic message; details go to the server log only |
+
+- Errors raised inside controllers and services are handled by `GlobalExceptionHandler` (`@RestControllerAdvice`).
+- 401 and 403 from the security filters never reach a controller, so `JsonAuthenticationEntryPoint` and `JsonAccessDeniedHandler` write the same body.
+- Services throw `ResourceNotFoundException` or `ConflictException`, and never build HTTP responses themselves.
+
+## Running the tests
+```bash
+cd backend && ./mvnw test
+```
+The PostgreSQL container must be running (`docker compose up -d`), because these tests start the whole app.
