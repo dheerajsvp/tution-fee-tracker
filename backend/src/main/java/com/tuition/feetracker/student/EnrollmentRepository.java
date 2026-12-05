@@ -15,4 +15,8 @@ public interface EnrollmentRepository extends JpaRepository<Enrollment, Long> {
      */
     @Query("select e from Enrollment e join fetch e.batch join fetch e.student where e.student.id in :studentIds order by e.batch.name")
     List<Enrollment> findByStudentIdIn(@Param("studentIds") Collection<Long> studentIds);
+
+    /** Enrollments that should be billed: the student is active AND the batch is active. */
+    @Query("select e from Enrollment e join fetch e.student s join fetch e.batch b where s.active = true and b.active = true")
+    List<Enrollment> findActiveEnrollments();
 }

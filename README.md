@@ -100,3 +100,23 @@ Decisions and assumptions:
 - **No N+1 queries:** listing students runs one query for the page and one for all their enrollments (fetch join), however many students are on the page.
 - The student list can be searched by name only (the brief asks for nothing else). Duplicate batch names are allowed (the schema has no unique constraint on them).
 - Paged lists use our own `PageResponse` (`content, page, size, totalElements, totalPages`) and not Spring's `PageImpl`, whose JSON format is not guaranteed stable.
+
+## Due generation (Step 6)
+`POST /api/dues/generate?month=2026-12` returns `{"created": n, "skipped": m}` (always 200: a repeat run just creates 0).
+
+- A due is created for every enrollment of an **active student in an active batch**, with the batch's **current fee** (stored as a snapshot in `dues.amount`) and `month` set to the 1st.
+- **Idempotent.** Run it as often as you like: the second run reports `created: 0`.
+- **Two layers against duplicates:**
+  1. the service checks `existsByStudentIdAndBatchIdAndMonth` before saving (the normal case);
+  2. the database has `UNIQUE (student_id, batch_id, month)`. If two requests race and both pass the check, the database rejects the second insert, and the service counts it as skipped.
+  Tested with 6 simultaneous requests: exactly one row per (student, batch), and the totals added up.
+- **Why not one big transaction:** in PostgreSQL a failed statement aborts the whole transaction, so a lost race could not be caught and recovered from inside one. Each due is saved in its own short transaction, so one lost race cannot affect the rest. A failure half way is harmless, because re-running fills in what is missing.
+- **Free batches (fee 0) are skipped** and counted in `skipped`: nothing is owed, and a due must have an amount above 0 (database CHECK).
+- `joined_on` is not used: a student is billed for any month you generate, even one before they joined. Generate only the months you mean to bill.
+- Any month is accepted, including future ones (to bill in advance). Format is `yyyy-MM`, anything else gives 400.
+- A student with no enrollments produces nothing and is not counted.
+
+### Tests for this rule
+- `DueGenerationServiceTest` (Mockito): creates dues with the batch fee, second run creates 0, existing due is not saved again, a race lost to the unique constraint counts as skipped, free batch skipped.
+- `ActiveEnrollmentQueryTest`: runs the real query on PostgreSQL to prove inactive students and inactive batches are excluded.
+- `DueGenerationIntegrationTest`: end to end with the real database: generating twice leaves the row count unchanged, an inactive student gets no due, and the database itself rejects a duplicate even if the service check is bypassed.
