@@ -1,0 +1,15 @@
+services:
+  db:
+    image: postgres:16
+    container_name: feetracker-db
+    environment:
+      POSTGRES_DB: ${DB_NAME:-feetracker}
+      POSTGRES_USER: ${DB_USER:-feetracker}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-feetracker}
+    ports:
+      - "5433:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+volumes:
+  pgdata:
