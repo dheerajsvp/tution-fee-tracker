@@ -45,7 +45,16 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(ConstraintViolationException.class)
     public ResponseEntity<ApiError> handleConstraintViolation(ConstraintViolationException ex, HttpServletRequest request) {
-        return build(HttpStatus.BAD_REQUEST, ex.getMessage(), request);
+        // Show "size: must be ..." and not Java's "pendingDues.size: must be ..." (no method names for clients)
+        String message = ex.getConstraintViolations().stream()
+                .map(v -> lastNameOf(v.getPropertyPath().toString()) + ": " + v.getMessage())
+                .sorted()
+                .collect(Collectors.joining("; "));
+        return build(HttpStatus.BAD_REQUEST, message, request);
+    }
+
+    private static String lastNameOf(String propertyPath) {
+        return propertyPath.substring(propertyPath.lastIndexOf('.') + 1);
     }
 
     /** e.g. ?sort=doesNotExist on a list endpoint */

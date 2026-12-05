@@ -139,3 +139,26 @@ Rules and decisions:
 - `DueBalanceTest`: pending, partial, paid, and "one paisa short is still partial".
 - `PaymentServiceTest` (Mockito): the brief's example (1000 due, pay 400, then 300, balance 300), paying exactly the balance gives `PAID`, overpaying is rejected and nothing is saved, paying a fully paid due is rejected, unknown due is 404.
 - `PaymentIntegrationTest` (real database): partial payments then the rest settle the due, the stored sum matches what the API reported, two simultaneous full payments cannot overpay, and receipts show the balance as at each payment.
+
+## Reports and dashboard (Step 8)
+### Pending dues report: `GET /api/reports/pending?month=2026-11&batchId=1&studentId=3&page=0&size=20`
+- Every filter is optional. Without `month` it covers all months. `size` is 1 to 100 (default 20), `page` starts at 0.
+- Returns a page of `{dueId, studentId, studentName, batchId, batchName, month, dueAmount, paid, outstanding, status, dueDate, overdue}`, sorted by month, student, batch.
+- **Only dues with something still owed** are listed (`PENDING` and `PARTIAL`), so fully paid dues never appear. Inactive students are still listed if they owe money.
+- **Overdue** = outstanding > 0 **and** today is after the due date. **Assumption: the due date is the 10th of the month** (`DueBalance.DUE_DAY_OF_MONTH`), so the 10th itself is still on time and the 11th is overdue. "Today" comes from an injectable `Clock`, so the rule is unit-tested with fixed dates.
+
+### Dashboard: `GET /api/dashboard?month=2026-11`
+Returns `{month, totalDue, collected, pending}`, where `pending = totalDue - collected`.
+- **Assumption: "collected for a month" means payments made against that month's dues**, whenever they were paid (not "payments received during the month"). This keeps the dashboard and the pending report consistent: the dashboard's `pending` always equals the sum of the report's `outstanding` for that month (there is a test for it).
+- A month with no dues returns zeros (it is not an error).
+
+### How the queries are efficient
+- Each report is **one SQL query** with joins (`dues` JOIN `students` JOIN `batches` LEFT JOIN `payments`), `SUM ... GROUP BY`, and `HAVING amount > total paid`. Nothing is loaded into memory and looped over, so there are **no N+1 queries**. The LEFT JOIN matters: an inner join would silently drop dues that have no payment yet (a test breaks if it is changed).
+- Paging uses a separate count query. Filtering and joining use the indexes on `dues(month)`, `dues(batch_id)`, `dues(student_id)` and `payments(due_id)`.
+- Dashboard totals are two `SUM` queries (kept separate because summing dues and payments in one join would multiply each due by its number of payments).
+- SQL does the filtering and summing. The status and overdue flag still come from `DueBalance`, the same rule as for payments.
+
+### Tests
+- `DueBalanceTest`: due date is the 10th, not overdue on or before the 10th, overdue from the 11th, a fully paid due is never overdue.
+- `ReportServiceTest` (Mockito + fixed clock): rows carry outstanding, status and the overdue flag, filters and paging reach the query, dashboard arithmetic, empty month gives zeros.
+- `ReportIntegrationTest` (real database, seed data): 8 of November's 11 dues are listed, outstanding = due - paid for every row, **dashboard and report agree exactly** (13200.00 due, 6400.00 collected, 6800.00 pending), batch and student filters, month filter, paging.

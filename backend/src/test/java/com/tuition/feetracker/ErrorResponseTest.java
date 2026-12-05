@@ -96,4 +96,12 @@ class ErrorResponseTest {
                 .andExpect(jsonPath("$.status").value(409))
                 .andExpect(jsonPath("$.message").value("Username already taken"));
     }
+
+    @Test
+    @WithMockUser(roles = "ADMIN")
+    void badQueryParameterGives400WithoutLeakingJavaMethodNames() throws Exception {
+        mockMvc.perform(get("/api/reports/pending").param("size", "0"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value("size: must be greater than or equal to 1"));
+    }
 }

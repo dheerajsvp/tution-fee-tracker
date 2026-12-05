@@ -1,6 +1,7 @@
 package com.tuition.feetracker.due;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 
 /**
  * The ONE place where outstanding balance and status are calculated:
@@ -9,6 +10,19 @@ import java.math.BigDecimal;
  * The server always calculates this; the client is never trusted to send a balance.
  */
 public record DueBalance(BigDecimal dueAmount, BigDecimal paid, BigDecimal outstanding, DueStatus status) {
+
+    /** Assumption: every due is payable by the 10th of its month. */
+    public static final int DUE_DAY_OF_MONTH = 10;
+
+    /** The due date of a due whose month is stored as the 1st of the month. */
+    public static LocalDate dueDateOf(LocalDate month) {
+        return month.withDayOfMonth(DUE_DAY_OF_MONTH);
+    }
+
+    /** Overdue = something is still owed AND the due date has passed (the 10th itself is not yet overdue). */
+    public boolean isOverdue(LocalDate month, LocalDate today) {
+        return outstanding.signum() > 0 && today.isAfter(dueDateOf(month));
+    }
 
     public static DueBalance of(BigDecimal dueAmount, BigDecimal paid) {
         BigDecimal amount = dueAmount.setScale(2);

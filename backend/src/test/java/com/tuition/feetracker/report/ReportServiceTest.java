@@ -1,0 +1,113 @@
+package com.tuition.feetracker.report;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+import java.math.BigDecimal;
+import java.time.Clock;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.YearMonth;
+import java.time.ZoneId;
+import java.util.List;
+
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.Pageable;
+
+import com.tuition.feetracker.common.PageResponse;
+import com.tuition.feetracker.due.DueStatus;
+
+@ExtendWith(MockitoExtension.class)
+class ReportServiceTest {
+
+    private static final ZoneId ZONE = ZoneId.of("Asia/Kolkata");
+    private static final LocalDate NOV_1 = LocalDate.of(2026, 11, 1);
+
+    @Mock private ReportRepository reportRepository;
+
+    private ReportService serviceOn(String today) {
+        Clock fixed = Clock.fixed(LocalDate.parse(today).atStartOfDay(ZONE).toInstant(), ZONE);
+        return new ReportService(reportRepository, fixed);
+    }
+
+    // ---- pending report ----
+
+    @Test
+    void rowsCarryOutstandingStatusAndTheOverdueFlag() {
+        // a 1200 due with 1000 paid
+        PendingDueRecord record = new PendingDueRecord(2L, 1L, "Aarav", 2L, "Science", NOV_1,
+                new BigDecimal("1200.00"), new BigDecimal("1000.00"));
+        when(reportRepository.findPendingDues(eq(NOV_1), any(), any(), any(Pageable.class)))
+                .thenReturn(new PageImpl<>(List.of(record)));
+
+        PendingDueRow row = serviceOn("2026-12-05").pendingDues(YearMonth.of(2026, 11), null, null, 0, 20).content().get(0);
+
+        assertEquals(new BigDecimal("200.00"), row.outstanding());
+        assertEquals(DueStatus.PARTIAL, row.status());
+        assertEquals(LocalDate.of(2026, 11, 10), row.dueDate());
+        assertTrue(row.overdue());
+    }
+
+    @Test
+    void sameDueIsNotOverdueOnOrBeforeTheTenth() {
+        PendingDueRecord record = new PendingDueRecord(5L, 3L, "Kabir", 3L, "English", NOV_1,
+                new BigDecimal("800.00"), null);   // null = nothing paid
+        when(reportRepository.findPendingDues(any(), any(), any(), any(Pageable.class)))
+                .thenReturn(new PageImpl<>(List.of(record)));
+
+        PendingDueRow onTheTenth = serviceOn("2026-11-10").pendingDues(null, null, null, 0, 20).content().get(0);
+        PendingDueRow nextDay = serviceOn("2026-11-11").pendingDues(null, null, null, 0, 20).content().get(0);
+
+        assertEquals(DueStatus.PENDING, onTheTenth.status());
+        assertEquals(new BigDecimal("800.00"), onTheTenth.outstanding());
+        assertFalse(onTheTenth.overdue());
+        assertTrue(nextDay.overdue());
+    }
+
+    @Test
+    void filtersAndPagingArePassedToTheQuery() {
+        when(reportRepository.findPendingDues(any(), any(), any(), any(Pageable.class))).thenReturn(new PageImpl<>(List.of()));
+
+        PageResponse<PendingDueRow> result = serviceOn("2026-12-05").pendingDues(YearMonth.of(2026, 11), 7L, 9L, 2, 10);
+
+        assertTrue(result.content().isEmpty());
+        verify(reportRepository).findPendingDues(eq(NOV_1), eq(7L), eq(9L),
+                eq(org.springframework.data.domain.PageRequest.of(2, 10)));
+    }
+
+    // ---- dashboard ----
+
+    @Test
+    void pendingIsTotalDueMinusCollected() {
+        when(reportRepository.sumDueAmountForMonth(NOV_1)).thenReturn(new BigDecimal("13200.00"));
+        when(reportRepository.sumPaidForMonth(NOV_1)).thenReturn(new BigDecimal("6400.00"));
+
+        DashboardResponse dashboard = serviceOn("2026-12-05").dashboard(YearMonth.of(2026, 11));
+
+        assertEquals(new BigDecimal("13200.00"), dashboard.totalDue());
+        assertEquals(new BigDecimal("6400.00"), dashboard.collected());
+        assertEquals(new BigDecimal("6800.00"), dashboard.pending());
+    }
+
+    @Test
+    void aMonthWithNoDuesOrPaymentsIsAllZero() {
+        // SQL SUM returns null when there are no rows
+        when(reportRepository.sumDueAmountForMonth(any())).thenReturn(null);
+        when(reportRepository.sumPaidForMonth(any())).thenReturn(null);
+
+        DashboardResponse dashboard = serviceOn("2026-12-05").dashboard(YearMonth.of(2030, 1));
+
+        assertEquals(new BigDecimal("0.00"), dashboard.totalDue());
+        assertEquals(new BigDecimal("0.00"), dashboard.collected());
+        assertEquals(new BigDecimal("0.00"), dashboard.pending());
+    }
+}
