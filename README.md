@@ -76,3 +76,27 @@ Every error response has the same JSON body: `{timestamp, status, error, message
 cd backend && ./mvnw test
 ```
 The PostgreSQL container must be running (`docker compose up -d`), because these tests start the whole app.
+
+## Batches and students (Step 5)
+All endpoints need an ADMIN token. Lists are paginated: `?page=0&size=20&sort=name,asc` (default size 20, maximum 100). An unknown `sort` field gives 400.
+
+| Method and path | Purpose | Success |
+|---|---|---|
+| `POST /api/batches` | create (name, subject, monthlyFee) | 201 |
+| `GET /api/batches`, `GET /api/batches/{id}` | list / read | 200 |
+| `PUT /api/batches/{id}` | update (send `active` to re-activate) | 200 |
+| `DELETE /api/batches/{id}` | **deactivate** | 204 |
+| `POST /api/students` | create, with `batchIds` | 201 |
+| `GET /api/students?search=` | list, name contains (case-insensitive) | 200 |
+| `GET /api/students/{id}` | read, with batches | 200 |
+| `PUT /api/students/{id}` | update details and enrollments | 200 |
+| `DELETE /api/students/{id}` | **deactivate** | 204 |
+
+Decisions and assumptions:
+- **Delete means deactivate** for batches and students, because dues and payments reference them. `PUT` with `"active": true` re-activates.
+- **`batchIds` is the full list** of batches a student attends (at least one). On update, batches missing from the list lose their enrollment and new ones gain one. Dues are not touched, because they point to student + batch directly. Duplicate ids in the list are ignored.
+- **A student can only be newly enrolled in an active batch** (409 otherwise). An existing enrollment in a batch that closed later is kept.
+- Unknown batch id in `batchIds` gives 404. Phone must be 7-20 characters of digits, `+`, `-` or spaces. Fee has at most 8 digits and 2 decimals.
+- **No N+1 queries:** listing students runs one query for the page and one for all their enrollments (fetch join), however many students are on the page.
+- The student list can be searched by name only (the brief asks for nothing else). Duplicate batch names are allowed (the schema has no unique constraint on them).
+- Paged lists use our own `PageResponse` (`content, page, size, totalElements, totalPages`) and not Spring's `PageImpl`, whose JSON format is not guaranteed stable.
