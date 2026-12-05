@@ -120,3 +120,22 @@ Decisions and assumptions:
 - `DueGenerationServiceTest` (Mockito): creates dues with the batch fee, second run creates 0, existing due is not saved again, a race lost to the unique constraint counts as skipped, free batch skipped.
 - `ActiveEnrollmentQueryTest`: runs the real query on PostgreSQL to prove inactive students and inactive batches are excluded.
 - `DueGenerationIntegrationTest`: end to end with the real database: generating twice leaves the row count unchanged, an inactive student gets no due, and the database itself rejects a duplicate even if the service check is bypassed.
+
+## Payments, balance and receipt (Step 7)
+- `POST /api/payments` with `{dueId, amount, paidOn, mode}` returns 201 with the payment, a receipt number and the due's balance after it.
+- `GET /api/payments/{id}/receipt` returns the receipt: receipt number, student, batch, month, amount paid, mode, date, total due, paid so far, balance remaining and status.
+
+**Balance rule: `outstanding = due amount - sum(payments)`**, calculated on the server in exactly one place, `DueBalance.of(...)`. Payments, receipts and the reports all use it, and the client is never trusted to send a balance. **Status** is derived, never stored: `PENDING` (paid = 0), `PARTIAL` (0 < paid < amount), `PAID` (paid = amount).
+
+Rules and decisions:
+- **Overpaying is rejected with 409**, and so is paying a due that is already fully paid. (The brief allows 400 or 409. 409 is used because the request is valid but clashes with the due's current state.) Amount must be above 0 with at most 2 decimals, and `paidOn` cannot be in the future (400).
+- **Concurrency:** recording a payment first locks the due row (`SELECT ... FOR UPDATE`). Without it, two simultaneous payments could both pass the "not more than outstanding" check and together overpay. A test fires two simultaneous full payments: exactly one succeeds. With the lock removed, both succeeded in all 3 attempts, so the lock is needed.
+- **A receipt shows the due as it was at that payment** (payments up to and including it), so an old receipt stays correct after later payments. "Paid so far" and "balance remaining" on receipt 1 do not change when payment 2 arrives.
+- **Receipt number** is `RCP-` plus the payment id padded to 6 digits (for example `RCP-000036`). It is unique and needs no extra column.
+- **Payments cannot be edited or deleted** (not asked for). A mistaken payment would need a correcting feature, which is listed under "what I would improve".
+- Payment modes: `CASH`, `UPI`, `CARD`, `BANK` (database CHECK and a Java enum).
+
+### Tests for this rule
+- `DueBalanceTest`: pending, partial, paid, and "one paisa short is still partial".
+- `PaymentServiceTest` (Mockito): the brief's example (1000 due, pay 400, then 300, balance 300), paying exactly the balance gives `PAID`, overpaying is rejected and nothing is saved, paying a fully paid due is rejected, unknown due is 404.
+- `PaymentIntegrationTest` (real database): partial payments then the rest settle the due, the stored sum matches what the API reported, two simultaneous full payments cannot overpay, and receipts show the balance as at each payment.
