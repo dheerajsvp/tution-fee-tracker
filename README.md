@@ -1,4 +1,4 @@
-# Tution Centre Fee Tracker
+# Tuition Centre Fee Tracker
 
 A small web app for a tuition centre to track **monthly fees and pending dues**: an admin creates batches, enrols students, generates each month's dues, records (partial) payments with receipts, and sees who still owes what.
 
