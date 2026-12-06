@@ -1,4 +1,5 @@
 import { useCallback, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { deactivateStudent, listStudents } from '../api/students'
 import ConfirmModal from '../components/ConfirmModal'
 import EmptyState from '../components/EmptyState'
@@ -114,6 +115,8 @@ export default function StudentsPage() {
                         </span>
                       </td>
                       <td className="px-4 py-3 text-right whitespace-nowrap">
+                        <Link to={`/students/${student.id}/history`}
+                          className="rounded px-2 py-1 text-indigo-600 hover:bg-indigo-50">History</Link>
                         <button onClick={() => openForm(student)}
                           className="rounded px-2 py-1 text-indigo-600 hover:bg-indigo-50">Edit</button>
                         {student.active && (

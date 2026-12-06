@@ -246,3 +246,14 @@ Vitest + React Testing Library run the real pages in a simulated browser (jsdom)
 Note for contributors on Windows: do not `import { describe, it, expect } from 'vitest'` in test files. In this setup that loads a second copy of the runner and every suite fails with "Cannot read properties of undefined (reading 'config')". `vite.config.js` sets `globals: true`, so `describe`, `it`, `expect` and `vi` are available without importing them.
 
 `App.jsx` now exports `AppRoutes` (the pages and the login guard) separately from `App` (which wraps it in the browser router), so tests can render the same routes inside a `MemoryRouter`.
+
+### Student fee history page (done)
+- **Where:** the **History** link on each row of the Students page opens `/students/{id}/history`. It shows `GET /api/students/{id}/fee-history`.
+- **Totals on top:** total due, total paid and outstanding (in red while something is still owed).
+- **One block per due**, oldest month first (the order the API sends): month and batch, due date with an **Overdue** label when it applies, the due, paid and outstanding amounts, and the status badge. A block with overdue money gets a red tint.
+- **The payments of that due are nested under it**, oldest first: receipt number (a link to the receipt), date, mode and amount. A due with no payments says "No payments yet."
+- **Record payment** appears only on dues that still have something to pay, and goes straight to that due's payment page. A fully paid due has no button.
+- **Inactive students keep their history** and are marked "Inactive" next to their name. A student with no dues sees "No dues yet", and an unknown student shows the server's "not found" message with a back link.
+
+### Tests added (frontend: 13 in total)
+`feeHistoryPage.test.jsx`: totals and the order of the dues, the payments of a due, Record payment only on unpaid dues, receipt links, a student with no dues, an inactive student, the server's not-found message, and opening the page from the Students page. `__tests__/helpers.jsx` holds the shared "log in and render the app at an address" setup.

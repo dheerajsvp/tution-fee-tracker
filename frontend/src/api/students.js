@@ -19,3 +19,12 @@ export async function updateStudent(id, student) {
 export async function deactivateStudent(id) {
   await client.delete(`/students/${id}`)
 }
+
+/**
+ * Everything one student has been billed and has paid, oldest month first:
+ * { studentId, studentName, active, totalDue, totalPaid, totalOutstanding, dues: [{ ..., payments: [...] }] }
+ */
+export async function getFeeHistory(studentId) {
+  const { data } = await client.get(`/students/${studentId}/fee-history`)
+  return data
+}

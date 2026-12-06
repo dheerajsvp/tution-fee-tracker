@@ -1,11 +1,10 @@
-import { render, screen } from '@testing-library/react'
+import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { MemoryRouter } from 'react-router-dom'
-import { AppRoutes } from '../App'
 import * as batchesApi from '../api/batches'
 import * as paymentsApi from '../api/payments'
 import * as reportsApi from '../api/reports'
 import * as studentsApi from '../api/students'
+import { loginAsAdmin, renderAppAt } from './helpers'
 
 // The backend is replaced by fakes: these tests are about what the pages do, not about the server.
 vi.mock('../api/reports', () => ({ getPendingDues: vi.fn() }))
@@ -13,26 +12,15 @@ vi.mock('../api/payments', () => ({ getDue: vi.fn(), recordPayment: vi.fn(), get
 vi.mock('../api/batches', () => ({ listBatches: vi.fn() }))
 vi.mock('../api/students', () => ({ listStudents: vi.fn() }))
 
-const base64url = (object) => btoa(JSON.stringify(object)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
-const validToken = `${base64url({ alg: 'HS384' })}.${base64url({ sub: 'admin', exp: Math.floor(Date.now() / 1000) + 3600 })}.signature`
-
 const pendingRow = {
   dueId: 5, studentId: 3, studentName: 'Kabir Singh', batchId: 3, batchName: 'Spoken English', month: '2026-11',
   dueDate: '2026-11-10', dueAmount: 800, paid: 0, outstanding: 800, status: 'PENDING', overdue: true,
 }
 
-function renderAppAt(url) {
-  return render(
-    <MemoryRouter initialEntries={[url]}>
-      <AppRoutes />
-    </MemoryRouter>,
-  )
-}
-
 describe('from the pending dues list to a recorded payment', () => {
   beforeEach(() => {
     vi.resetAllMocks()   // every test starts with fresh fakes and empty call counts
-    localStorage.setItem('feetracker.session', JSON.stringify({ token: validToken, username: 'admin', role: 'ADMIN' }))
+    loginAsAdmin()
     reportsApi.getPendingDues.mockResolvedValue({ content: [pendingRow], page: 0, size: 10, totalElements: 1, totalPages: 1 })
     batchesApi.listBatches.mockResolvedValue({ content: [], page: 0, size: 100, totalElements: 0, totalPages: 0 })
     studentsApi.listStudents.mockResolvedValue({ content: [], page: 0, size: 100, totalElements: 0, totalPages: 0 })

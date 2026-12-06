@@ -3,6 +3,7 @@ import AuthProvider from './auth/AuthProvider'
 import ProtectedRoute from './auth/ProtectedRoute'
 import AppLayout from './components/AppLayout'
 import BatchesPage from './pages/BatchesPage'
+import FeeHistoryPage from './pages/FeeHistoryPage'
 import GenerateDuesPage from './pages/GenerateDuesPage'
 import PendingDuesPage from './pages/PendingDuesPage'
 import ReceiptPage from './pages/ReceiptPage'
@@ -24,6 +25,7 @@ export function AppRoutes() {
             <Route path="/" element={<HomePage />} />
             <Route path="/batches" element={<BatchesPage />} />
             <Route path="/students" element={<StudentsPage />} />
+            <Route path="/students/:id/history" element={<FeeHistoryPage />} />
             <Route path="/dues/generate" element={<GenerateDuesPage />} />
             <Route path="/dues/pending" element={<PendingDuesPage />} />
             <Route path="/payments/new" element={<RecordPaymentPage />} />
