@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { listBatches } from '../api/batches'
 import { getPendingDues } from '../api/reports'
 import { listStudents } from '../api/students'
@@ -18,7 +18,9 @@ const selectClass =
   'w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 focus:outline-none'
 
 export default function PendingDuesPage() {
-  const [filters, setFilters] = useState(NO_FILTERS)
+  // The dashboard links here with ?month=2026-11 to open the list already filtered to that month
+  const [searchParams] = useSearchParams()
+  const [filters, setFilters] = useState({ ...NO_FILTERS, month: searchParams.get('month') ?? '' })
   const [page, setPage] = useState(0)
 
   const request = useCallback(

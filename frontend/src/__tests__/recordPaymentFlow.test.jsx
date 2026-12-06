@@ -37,7 +37,7 @@ describe('from the pending dues list to a recorded payment', () => {
     expect(await screen.findByRole('heading', { name: 'Record payment' })).toBeTruthy()
     expect(paymentsApi.getDue).toHaveBeenCalledWith('5')
     expect(await screen.findByText('Kabir Singh')).toBeTruthy()
-    expect(screen.queryByText(/Welcome/)).toBeNull()
+    expect(screen.queryByRole('heading', { name: 'Dashboard' })).toBeNull()   // we did not end up on the home page
   })
 
   it('refuses an empty amount and an amount above the outstanding balance, without calling the server', async () => {

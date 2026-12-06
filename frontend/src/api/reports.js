@@ -12,3 +12,9 @@ export async function getPendingDues({ month, batchId, studentId, page, size }) 
   const { data } = await client.get('/reports/pending', { params })
   return data   // { content: [rows], page, size, totalElements, totalPages }
 }
+
+/** Totals for one month ("2026-11"): { month, totalDue, collected, pending }, where pending = totalDue - collected. */
+export async function getDashboard(month) {
+  const { data } = await client.get('/dashboard', { params: { month } })
+  return data
+}

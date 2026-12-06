@@ -257,3 +257,13 @@ Note for contributors on Windows: do not `import { describe, it, expect } from '
 
 ### Tests added (frontend: 13 in total)
 `feeHistoryPage.test.jsx`: totals and the order of the dues, the payments of a due, Record payment only on unpaid dues, receipt links, a student with no dues, an inactive student, the server's not-found message, and opening the page from the Students page. `__tests__/helpers.jsx` holds the shared "log in and render the app at an address" setup.
+
+### Dashboard page (done, now the home page)
+- **Month picker** (defaults to the current month) and three cards from `GET /api/dashboard?month=...`: **total due**, **collected** and **pending**. A progress bar shows the percentage collected (`collected / total due`, rounded), with the proper `progressbar` role for screen readers.
+- **View pending dues for <month>** opens the Pending dues list already filtered to that month (`/dues/pending?month=2026-11`). The Pending dues page reads an optional `month` from the address for this. The dashboard's pending total and that list always add up to the same figure (a backend test checks it).
+- **A month with no dues** shows zeros and a **Generate dues** button. **A month where everything is paid** says "All dues for ... have been collected." and hides the link. A cleared month asks you to choose one instead of calling the server. Loading and error states (with Retry) are the shared components.
+- This replaces the placeholder home page, and the menu item "Home" is now "Dashboard".
+- Because "today" is December, the default month has no dues in the seed data. Pick **November 2026** to see the seeded totals (13,200 due, 6,400 collected, 6,800 pending).
+
+### Tests added (frontend: 21 in total)
+`dashboardPage.test.jsx`: home page and default month, the three totals with the percentage, changing the month, an empty month, a fully collected month, the link to the filtered pending list (and that the list opens on that month), the server's error message, and a cleared month.

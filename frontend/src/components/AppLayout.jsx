@@ -3,7 +3,7 @@ import { useAuth } from '../auth/useAuth'
 
 // Add a line here when a new page is built.
 const NAV_ITEMS = [
-  { to: '/', label: 'Home', end: true },
+  { to: '/', label: 'Dashboard', end: true },
   { to: '/batches', label: 'Batches' },
   { to: '/students', label: 'Students' },
   { to: '/dues/generate', label: 'Generate Dues' },
