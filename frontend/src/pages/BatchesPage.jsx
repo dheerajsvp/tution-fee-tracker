@@ -37,7 +37,7 @@ export default function BatchesPage() {
       <div className="flex items-center justify-between">
         <h1 className="text-2xl font-semibold text-slate-900">Batches</h1>
         <button onClick={() => { setNotice(''); setEditing(null) }}
-          className="rounded-md bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700">
+          className="btn-primary">
           New batch
         </button>
       </div>
@@ -52,7 +52,7 @@ export default function BatchesPage() {
         {!loading && !error && data.totalElements === 0 && (
           <EmptyState title="No batches yet" message="Create your first batch to start enrolling students.">
             <button onClick={() => setEditing(null)}
-              className="rounded-md bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700">
+              className="btn-primary">
               New batch
             </button>
           </EmptyState>

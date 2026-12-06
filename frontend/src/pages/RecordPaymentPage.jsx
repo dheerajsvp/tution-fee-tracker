@@ -18,7 +18,7 @@ export default function RecordPaymentPage() {
   if (!dueId) {
     return (
       <EmptyState title="Choose a due first" message="Open the Pending dues list and press Record payment on a row.">
-        <Link to="/dues/pending" className="rounded-md bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700">
+        <Link to="/dues/pending" className="btn-primary">
           Go to pending dues
         </Link>
       </EmptyState>
@@ -151,7 +151,7 @@ function PaymentForm({ dueId }) {
 
           <div className="flex justify-end">
             <button type="submit" disabled={saving}
-              className="rounded-md bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60">
+              className="btn-primary disabled:cursor-not-allowed disabled:opacity-60">
               {saving ? 'Recording…' : 'Record payment'}
             </button>
           </div>

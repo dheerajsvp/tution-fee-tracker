@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { getErrorMessage } from '../api/errors'
 import { useAuth } from '../auth/useAuth'
+import BrandMark from '../components/BrandMark'
 
 export default function LoginPage() {
   const { isAuthenticated, login } = useAuth()
@@ -48,12 +49,15 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-slate-100 px-4">
-      <div className="w-full max-w-sm rounded-xl bg-white p-8 shadow">
-        <h1 className="text-2xl font-semibold text-slate-900">Fee Tracker</h1>
-        <p className="mt-1 text-sm text-slate-500">Sign in to manage fees and dues.</p>
+    <main className="flex min-h-screen items-center justify-center bg-gradient-to-br from-indigo-50 via-white to-slate-100 px-4">
+      <div className="w-full max-w-sm rounded-2xl bg-white p-8 shadow-xl ring-1 ring-slate-200">
+        <div className="flex flex-col items-center text-center">
+          <BrandMark className="h-12 w-12 text-2xl" />
+          <h1 className="mt-4 text-2xl font-semibold text-slate-900">Fee Tracker</h1>
+          <p className="mt-1 text-sm text-slate-500">Sign in to manage fees and dues.</p>
+        </div>
 
-        <form onSubmit={handleSubmit} noValidate className="mt-6 space-y-4">
+        <form onSubmit={handleSubmit} noValidate className="mt-7 space-y-4">
           {serverError && (
             <div role="alert" className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-700">
               {serverError}
@@ -93,11 +97,7 @@ export default function LoginPage() {
             {fieldErrors.password && <p className="mt-1 text-xs text-red-600">{fieldErrors.password}</p>}
           </div>
 
-          <button
-            type="submit"
-            disabled={submitting}
-            className="w-full rounded-md bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60"
-          >
+          <button type="submit" disabled={submitting} className="btn-primary w-full">
             {submitting ? 'Signing in…' : 'Sign in'}
           </button>
         </form>

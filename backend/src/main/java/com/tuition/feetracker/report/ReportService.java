@@ -4,6 +4,7 @@ import java.math.BigDecimal;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.time.YearMonth;
+import java.util.List;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -32,6 +33,11 @@ public class ReportService {
                 PageRequest.of(page, size));
         LocalDate today = LocalDate.now(clock);
         return PageResponse.from(records, record -> DueRow.of(record, today));
+    }
+
+    /** The months that have dues, newest first. */
+    public List<YearMonth> monthsWithDues() {
+        return reportRepository.findMonthsWithDues().stream().map(YearMonth::from).toList();
     }
 
     /** One due with its current balance (used to show how much is still owed before taking a payment). */

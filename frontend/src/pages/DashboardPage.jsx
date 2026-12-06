@@ -1,31 +1,58 @@
 import { useCallback, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { getDashboard } from '../api/reports'
+import { getDashboard, getMonthsWithDues } from '../api/reports'
 import ErrorBanner from '../components/ErrorBanner'
 import LoadingState from '../components/LoadingState'
 import { useApi } from '../hooks/useApi'
 import { currentMonth, formatMonth, formatMoney } from '../utils/format'
 
+const MAX_MONTH_SHORTCUTS = 6
+
 /** The home page: how much is due, collected and still pending for one month. */
 export default function DashboardPage() {
-  const [month, setMonth] = useState(currentMonth())
+  // null means "the user has not picked a month yet"
+  const [chosenMonth, setChosenMonth] = useState(null)
+
+  const loadMonths = useCallback(() => getMonthsWithDues(), [])
+  const months = useApi(loadMonths)
+  const monthsWithDues = months.data ?? []   // if this request fails we simply fall back to the current month
+
+  // Until the user picks one, open on the newest month that has dues (or on this month if nothing has been generated yet)
+  const month = chosenMonth ?? monthsWithDues[0] ?? currentMonth()
+  const waitingForDefaultMonth = chosenMonth === null && months.loading
 
   return (
     <div>
       <div className="flex flex-wrap items-end justify-between gap-4">
-        <h1 className="text-2xl font-semibold text-slate-900">Dashboard</h1>
+        <div>
+          <h1 className="text-2xl font-semibold text-slate-900">Dashboard</h1>
+          <p className="mt-1 text-sm text-slate-500">How much is due, collected and still pending, month by month.</p>
+        </div>
         <div>
           <label htmlFor="dashboard-month" className="block text-xs font-medium text-slate-600">Month</label>
-          <input id="dashboard-month" type="month" value={month} onChange={(e) => setMonth(e.target.value)}
-            className="mt-1 rounded-md border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 focus:outline-none" />
+          <input id="dashboard-month" type="month" value={month} onChange={(e) => setChosenMonth(e.target.value)}
+            className="mt-1 rounded-md border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 focus:outline-none" />
         </div>
       </div>
 
-      {month ? (
-        <MonthSummary key={month} month={month} />
-      ) : (
-        <p className="mt-6 text-sm text-slate-600">Choose a month to see its totals.</p>
+      {monthsWithDues.length > 0 && (
+        <div className="mt-4 flex flex-wrap items-center gap-2" aria-label="Months with dues">
+          <span className="text-xs text-slate-500">Months with dues:</span>
+          {monthsWithDues.slice(0, MAX_MONTH_SHORTCUTS).map((shortcut) => (
+            <button key={shortcut} onClick={() => setChosenMonth(shortcut)} aria-pressed={shortcut === month}
+              className={`rounded-full border px-3 py-1 text-xs font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-300 ${
+                shortcut === month
+                  ? 'border-indigo-600 bg-indigo-600 text-white'
+                  : 'border-slate-300 bg-white text-slate-600 hover:bg-slate-100'}`}>
+              {formatMonth(shortcut)}
+            </button>
+          ))}
+        </div>
       )}
+
+      {waitingForDefaultMonth && <LoadingState label="Loading dashboard…" />}
+      {!waitingForDefaultMonth && month && <MonthSummary key={month} month={month} />}
+      {!waitingForDefaultMonth && !month && <p className="mt-6 text-sm text-slate-600">Choose a month to see its totals.</p>}
     </div>
   )
 }
@@ -44,25 +71,25 @@ function MonthSummary({ month }) {
   return (
     <div className="mt-6">
       <dl className="grid gap-4 sm:grid-cols-3">
-        <Card label="Total due" amount={data.totalDue} />
-        <Card label="Collected" amount={data.collected} tone="text-green-700" />
-        <Card label="Pending" amount={data.pending} tone={data.pending > 0 ? 'text-red-700' : 'text-slate-900'} />
+        <Card label="Total due" amount={data.totalDue} accent="border-t-indigo-500" />
+        <Card label="Collected" amount={data.collected} accent="border-t-green-500" tone="text-green-700" />
+        <Card label="Pending" amount={data.pending} accent={data.pending > 0 ? 'border-t-red-500' : 'border-t-slate-300'}
+          tone={data.pending > 0 ? 'text-red-700' : 'text-slate-900'} />
       </dl>
 
       {hasDues ? (
-        <div className="mt-6 rounded-lg border border-slate-200 bg-white p-5">
+        <div className="mt-6 rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
           <div className="flex items-center justify-between text-sm">
             <span className="font-medium text-slate-700">{monthName}</span>
             <span className="text-slate-600">{percentCollected}% collected</span>
           </div>
           <div role="progressbar" aria-label="Share of the month's dues collected" aria-valuemin={0} aria-valuemax={100}
             aria-valuenow={percentCollected} className="mt-2 h-3 overflow-hidden rounded-full bg-slate-100">
-            <div className="h-full rounded-full bg-green-500" style={{ width: `${percentCollected}%` }} />
+            <div className="h-full rounded-full bg-gradient-to-r from-green-400 to-green-600" style={{ width: `${percentCollected}%` }} />
           </div>
 
           {data.pending > 0 ? (
-            <Link to={`/dues/pending?month=${month}`}
-              className="mt-4 inline-block rounded-md bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700">
+            <Link to={`/dues/pending?month=${month}`} className="btn-primary mt-4">
               View pending dues for {monthName}
             </Link>
           ) : (
@@ -72,21 +99,19 @@ function MonthSummary({ month }) {
           )}
         </div>
       ) : (
-        <div className="mt-6 rounded-lg border border-dashed border-slate-300 px-6 py-10 text-center">
+        <div className="mt-6 rounded-xl border border-dashed border-slate-300 bg-white px-6 py-10 text-center">
           <p className="font-medium text-slate-800">No dues for {monthName}</p>
           <p className="mt-1 text-sm text-slate-500">Dues have not been generated for this month yet.</p>
-          <Link to="/dues/generate" className="mt-4 inline-block rounded-md bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700">
-            Generate dues
-          </Link>
+          <Link to="/dues/generate" className="btn-primary mt-4">Generate dues</Link>
         </div>
       )}
     </div>
   )
 }
 
-function Card({ label, amount, tone = 'text-slate-900' }) {
+function Card({ label, amount, accent, tone = 'text-slate-900' }) {
   return (
-    <div className="rounded-lg border border-slate-200 bg-white px-5 py-4">
+    <div className={`rounded-xl border border-t-4 border-slate-200 bg-white px-5 py-4 shadow-sm ${accent}`}>
       <dt className="text-sm text-slate-500">{label}</dt>
       <dd className={`mt-1 text-2xl font-semibold tabular-nums ${tone}`}>{formatMoney(amount)}</dd>
     </div>

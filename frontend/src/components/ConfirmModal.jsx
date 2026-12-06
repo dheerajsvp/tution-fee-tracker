@@ -27,9 +27,9 @@ export default function ConfirmModal({ title, confirmLabel, busyLabel, onConfirm
       {error && <div role="alert" className="mt-3 rounded-md bg-red-50 px-3 py-2 text-sm text-red-700">{error}</div>}
       <div className="mt-5 flex justify-end gap-2">
         <button onClick={onClose} disabled={busy}
-          className="rounded-md border border-slate-300 px-4 py-2 text-sm hover:bg-slate-100 disabled:opacity-50">Cancel</button>
+          className="btn-secondary disabled:opacity-50">Cancel</button>
         <button onClick={handleConfirm} disabled={busy}
-          className="rounded-md bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-700 disabled:opacity-60">
+          className="btn-danger disabled:opacity-60">
           {busy ? busyLabel : confirmLabel}
         </button>
       </div>

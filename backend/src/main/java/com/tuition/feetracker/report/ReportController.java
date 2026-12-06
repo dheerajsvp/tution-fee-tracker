@@ -1,6 +1,7 @@
 package com.tuition.feetracker.report;
 
 import java.time.YearMonth;
+import java.util.List;
 
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.validation.annotation.Validated;
@@ -35,6 +36,12 @@ public class ReportController {
             @RequestParam(defaultValue = "0") @Min(0) int page,
             @RequestParam(defaultValue = "20") @Min(1) @Max(100) int size) {
         return reportService.pendingDues(month, batchId, studentId, page, size);
+    }
+
+    /** GET /api/dues/months: the months that have dues, newest first, for example ["2026-11","2026-10"]. */
+    @GetMapping("/dues/months")
+    public List<YearMonth> monthsWithDues() {
+        return reportService.monthsWithDues();
     }
 
     /** GET /api/dues/5: one due with its current outstanding balance. */

@@ -178,4 +178,14 @@ class ReportIntegrationTest {
     void singleDueThatDoesNotExistIsNotFound() {
         assertThrows(ResourceNotFoundException.class, () -> reportService.dueDetails(999999999L));
     }
+
+    @Test
+    void monthsWithDuesListsEachMonthOnceNewestFirst() {
+        List<YearMonth> months = reportService.monthsWithDues();   // the test data has dues in May and June 2098
+
+        assertTrue(months.contains(YearMonth.of(2098, 5)));
+        assertTrue(months.contains(YearMonth.of(2098, 6)));
+        assertTrue(months.indexOf(YearMonth.of(2098, 6)) < months.indexOf(YearMonth.of(2098, 5)), "newest month first");
+        assertEquals(months.size(), months.stream().distinct().count(), "no month twice");
+    }
 }

@@ -67,7 +67,7 @@ Everything has a local default, so **no configuration is needed to run locally**
 There is only one role, because the assignment describes a single admin. The account is created by the seed migration (with a BCrypt hash). `POST /api/auth/register` creates further admins, but **only a logged-in admin can call it** (see "Assumptions").
 
 ### A 3-minute tour (with the sample data)
-1. Sign in as `admin`. The **Dashboard** opens on the current month, which has no dues yet. Pick **November 2026**: **₹13,200 due, ₹6,400 collected, ₹6,800 pending**. Press **View pending dues** to see the 8 dues behind that number, with overdue rows in red.
+1. Sign in as `admin`. The **Dashboard** opens on the newest month that has dues, **November 2026**: **₹13,200 due, ₹6,400 collected, ₹6,800 pending** (the month shortcuts above the cards jump to other months). Press **View pending dues** to see the 8 dues behind that number, with overdue rows in red.
 2. On **Pending dues**, press **Record payment** on Aarav Sharma's Science Class 9 row. He has paid ₹700 + ₹300 of ₹1,200, so **₹200 is outstanding**. Try ₹250 (refused), then pay ₹200 (the due becomes Paid, and a receipt appears).
 3. **Generate Dues** for **December 2026**: it creates the dues for every active student in an active batch. Press it again: **0 new, nothing duplicated**.
 4. **Students**, then **History** on a student: every month, with the payments under each due and links to their receipts.
@@ -115,6 +115,7 @@ All endpoints except login need `Authorization: Bearer <token>` with the ADMIN r
 | `DELETE /api/students/{id}` | Deactivate (fee history is kept) | 204 |
 | `GET /api/students/{id}/fee-history` | Every due with its payments, plus totals | 200 |
 | `POST /api/dues/generate?month=2026-12` | Generate the month's dues. `{created, skipped}` | 200 |
+| `GET /api/dues/months` | The months that have dues, newest first (the dashboard opens on the first one) | 200 |
 | `GET /api/dues/{id}` | One due with its current balance | 200 |
 | `POST /api/payments` | Record a payment `{dueId, amount, paidOn, mode}` (`CASH`, `UPI`, `CARD`, `BANK`) | 201 |
 | `GET /api/payments/{id}/receipt` | Receipt as at that payment | 200 |
@@ -208,7 +209,7 @@ erDiagram
 | Page | What it does |
 |---|---|
 | **Login** | Validates the form, shows the server's error. The session is kept in `localStorage`, so **a refresh keeps you signed in**; an expired token sends you back to login |
-| **Dashboard** | Month picker, due / collected / pending cards, a progress bar, and a link to that month's pending list |
+| **Dashboard** | Opens on the newest month that has dues; month picker and one-click month shortcuts; due / collected / pending cards, a progress bar, and a link to that month's pending list |
 | **Batches** | List, create, edit, deactivate (with a confirmation) |
 | **Students** | Search by name, create/edit with a batch checklist, deactivate. Closed batches show as grey struck-through chips |
 | **Generate Dues** | Month picker; the result is explained in words ("Created 10 new dues…", "Nothing new… no duplicates were created") |
@@ -217,7 +218,7 @@ erDiagram
 | **Receipt** | Printable; the navigation is hidden when printing |
 | **Fee History** | Totals, each month's due with its payments nested under it, links to receipts |
 
-Every page has **loading, empty and error states** (with a Retry button) and validates forms before sending; the server validates again and its message is shown. Private pages sit behind a protected route. In development, Vite forwards `/api` to the backend, so the browser talks to a single origin and no CORS configuration is needed.
+The buttons share three styles defined once in `index.css` (`btn-primary`, `btn-secondary`, `btn-danger`), so every page looks the same. Every page has **loading, empty and error states** (with a Retry button) and validates forms before sending; the server validates again and its message is shown. Private pages sit behind a protected route. In development, Vite forwards `/api` to the backend, so the browser talks to a single origin and no CORS configuration is needed.
 
 ---
 
@@ -253,13 +254,13 @@ Every page has **loading, empty and error states** (with a Retry button) and val
 
 ## 8. Tests
 ```bash
-# Backend: 66 tests (JUnit 5 + Mockito). PostgreSQL must be running (docker compose up -d)
+# Backend: 72 tests (JUnit 5 + Mockito). PostgreSQL must be running (docker compose up -d)
 cd backend && ./mvnw test
 
-# Frontend: 21 tests (Vitest + React Testing Library). No servers needed
+# Frontend: 24 tests (Vitest + React Testing Library). No servers needed
 cd frontend && npm test
 ```
-**Backend** (12 test classes): unit tests with Mockito for the business rules, and integration tests against the real database.
+**Backend** (13 test classes): unit tests with Mockito for the business rules, and integration tests against the real database.
 - *Due generation:* creates dues with the batch fee; the second run creates 0; an existing due is not saved again; a race lost to the unique constraint counts as skipped; free batches, inactive students and inactive batches are skipped; the database itself rejects a duplicate.
 - *Payments and balance:* the 1000 example (400 then 300, balance 300), paying exactly the balance gives `PAID`, **overpaying is rejected**, paying a settled due is rejected, two simultaneous full payments cannot overpay, receipts show the balance as at each payment.
 - *Reports:* only dues with something owed are listed, filters and paging, the overdue rule on and around the 10th, the dashboard and the report agree exactly, empty months.

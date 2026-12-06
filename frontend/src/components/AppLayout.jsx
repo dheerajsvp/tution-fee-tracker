@@ -1,5 +1,6 @@
 import { NavLink, Outlet } from 'react-router-dom'
 import { useAuth } from '../auth/useAuth'
+import BrandMark from './BrandMark'
 
 // Add a line here when a new page is built.
 const NAV_ITEMS = [
@@ -10,34 +11,44 @@ const NAV_ITEMS = [
   { to: '/dues/pending', label: 'Pending Dues' },
 ]
 
-/** The frame around every private page: top bar with navigation and Log out, then the page itself. */
+/** The frame around every private page: a top bar with the logo, navigation and the signed-in user, then the page itself. */
 export default function AppLayout() {
   const { user, logout } = useAuth()
 
   const linkClass = ({ isActive }) =>
-    `rounded-md px-3 py-1.5 text-sm font-medium ${
-      isActive ? 'bg-indigo-50 text-indigo-700' : 'text-slate-600 hover:bg-slate-100'
+    `whitespace-nowrap rounded-md px-3 py-1.5 text-sm font-medium transition-colors ${
+      isActive ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
     }`
 
   return (
-    <div className="min-h-screen bg-slate-50">
-      <header className="border-b border-slate-200 bg-white print:hidden">
-        <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-4 px-4 py-3">
-          <div className="flex items-center gap-6">
-            <span className="text-lg font-semibold text-slate-900">Fee Tracker</span>
-            <nav aria-label="Main" className="flex flex-wrap gap-1">
-              {NAV_ITEMS.map((item) => (
-                <NavLink key={item.to} to={item.to} end={item.end} className={linkClass}>
-                  {item.label}
-                </NavLink>
-              ))}
-            </nav>
+    <div className="min-h-screen">
+      <header className="sticky top-0 z-10 border-b border-slate-200 bg-white/90 backdrop-blur print:hidden">
+        <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 py-3">
+          <div className="flex items-center gap-2.5">
+            <BrandMark />
+            <div className="leading-tight">
+              <span className="block text-base font-semibold text-slate-900">Fee Tracker</span>
+              <span className="block text-xs text-slate-500">Tuition centre</span>
+            </div>
           </div>
-          <div className="flex items-center gap-3 text-sm text-slate-600">
-            <span>{user.username}</span>
-            <button onClick={logout} className="rounded-md border border-slate-300 px-3 py-1.5 hover:bg-slate-100">
-              Log out
-            </button>
+
+          {/* On small screens the menu moves to its own row and scrolls sideways if it does not fit */}
+          <nav aria-label="Main" className="order-last -mx-1 flex w-full gap-1 overflow-x-auto px-1 sm:order-none sm:mx-0 sm:w-auto sm:px-0">
+            {NAV_ITEMS.map((item) => (
+              <NavLink key={item.to} to={item.to} end={item.end} className={linkClass}>
+                {item.label}
+              </NavLink>
+            ))}
+          </nav>
+
+          <div className="flex items-center gap-3 text-sm">
+            <span className="flex items-center gap-2 text-slate-700">
+              <span aria-hidden="true" className="grid h-7 w-7 place-items-center rounded-full bg-indigo-100 text-xs font-semibold text-indigo-700 uppercase">
+                {user.username.charAt(0)}
+              </span>
+              {user.username}
+            </span>
+            <button onClick={logout} className="btn-secondary px-3 py-1.5">Log out</button>
           </div>
         </div>
       </header>

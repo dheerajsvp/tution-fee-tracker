@@ -18,3 +18,9 @@ export async function getDashboard(month) {
   const { data } = await client.get('/dashboard', { params: { month } })
   return data
 }
+
+/** The months that have at least one due, newest first, for example ["2026-11", "2026-10"]. */
+export async function getMonthsWithDues() {
+  const { data } = await client.get('/dues/months')
+  return data
+}

@@ -147,4 +147,22 @@ class ReportServiceTest {
 
         assertThrows(ResourceNotFoundException.class, () -> serviceOn("2026-12-05").dueDetails(99L));
     }
+
+    // ---- months that have dues ----
+
+    @Test
+    void monthsWithDuesAreReturnedAsYearMonthsInTheOrderTheQueryGives() {
+        when(reportRepository.findMonthsWithDues()).thenReturn(List.of(LocalDate.of(2026, 11, 1), LocalDate.of(2026, 10, 1)));
+
+        List<YearMonth> months = serviceOn("2026-12-05").monthsWithDues();
+
+        assertEquals(List.of(YearMonth.of(2026, 11), YearMonth.of(2026, 10)), months);
+    }
+
+    @Test
+    void noDuesMeansNoMonths() {
+        when(reportRepository.findMonthsWithDues()).thenReturn(List.of());
+
+        assertTrue(serviceOn("2026-12-05").monthsWithDues().isEmpty());
+    }
 }

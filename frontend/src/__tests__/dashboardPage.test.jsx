@@ -6,7 +6,7 @@ import * as studentsApi from '../api/students'
 import { currentMonth } from '../utils/format'
 import { loginAsAdmin, renderAppAt } from './helpers'
 
-vi.mock('../api/reports', () => ({ getDashboard: vi.fn(), getPendingDues: vi.fn() }))
+vi.mock('../api/reports', () => ({ getDashboard: vi.fn(), getPendingDues: vi.fn(), getMonthsWithDues: vi.fn() }))
 vi.mock('../api/batches', () => ({ listBatches: vi.fn() }))
 vi.mock('../api/students', () => ({ listStudents: vi.fn() }))
 
@@ -17,6 +17,7 @@ describe('dashboard page', () => {
   beforeEach(() => {
     vi.resetAllMocks()
     loginAsAdmin()
+    reportsApi.getMonthsWithDues.mockResolvedValue([])   // by default: no month has dues
     reportsApi.getDashboard.mockResolvedValue(november)
     reportsApi.getPendingDues.mockResolvedValue({ content: [], page: 0, size: 10, totalElements: 0, totalPages: 0 })
     batchesApi.listBatches.mockResolvedValue({ content: [], page: 0, size: 100, totalElements: 0, totalPages: 0 })
@@ -27,7 +28,8 @@ describe('dashboard page', () => {
     renderAppAt('/')
 
     expect(await screen.findByRole('heading', { name: 'Dashboard' })).toBeTruthy()
-    expect(reportsApi.getDashboard).toHaveBeenCalledWith(currentMonth())
+    await screen.findByText(/Total due/)   // the totals appear once the list of months has loaded
+    expect(reportsApi.getDashboard).toHaveBeenCalledWith(currentMonth())   // no month has dues here, so it is this month
   })
 
   it('shows total due, collected and pending, and the percentage collected', async () => {
@@ -98,4 +100,36 @@ describe('dashboard page', () => {
 
     expect(await screen.findByText('Choose a month to see its totals.')).toBeTruthy()
   })
+
+  it('opens on the newest month that has dues, not on an empty current month', async () => {
+    reportsApi.getMonthsWithDues.mockResolvedValue(['2026-11', '2026-10'])
+    renderAppAt('/')
+
+    expect(await screen.findByText(/13,200\.00/)).toBeTruthy()
+    expect(reportsApi.getDashboard).toHaveBeenCalledTimes(1)
+    expect(reportsApi.getDashboard).toHaveBeenCalledWith('2026-11')
+    expect(screen.getByLabelText('Month').value).toBe('2026-11')
+  })
+
+  it('offers the months with dues as one-click shortcuts', async () => {
+    const user = userEvent.setup()
+    reportsApi.getMonthsWithDues.mockResolvedValue(['2026-11', '2026-10'])
+    renderAppAt('/')
+    await screen.findByText(/13,200\.00/)
+
+    await user.click(screen.getByRole('button', { name: 'October 2026' }))
+
+    expect(reportsApi.getDashboard).toHaveBeenLastCalledWith('2026-10')
+    expect(screen.getByRole('button', { name: 'October 2026' }).getAttribute('aria-pressed')).toBe('true')
+    expect(screen.getByLabelText('Month').value).toBe('2026-10')
+  })
+
+  it('falls back to the current month if the list of months cannot be loaded', async () => {
+    reportsApi.getMonthsWithDues.mockRejectedValue({ response: { data: { message: 'boom' } } })
+    renderAppAt('/')
+
+    expect(await screen.findByText(/Total due/)).toBeTruthy()
+    expect(reportsApi.getDashboard).toHaveBeenCalledWith(currentMonth())
+  })
 })
+

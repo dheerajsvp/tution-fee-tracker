@@ -67,7 +67,7 @@ export default function GenerateDuesPage() {
             {monthError && <p id="month-error" className="mt-1 text-xs text-red-600">{monthError}</p>}
           </div>
           <button type="submit" disabled={generating}
-            className="rounded-md bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60">
+            className="btn-primary disabled:cursor-not-allowed disabled:opacity-60">
             {generating ? 'Generating…' : 'Generate dues'}
           </button>
         </div>

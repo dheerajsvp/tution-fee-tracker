@@ -146,11 +146,11 @@ export default function StudentFormModal({ student, onClose, onSaved }) {
 
         <div className="flex justify-end gap-2 pt-2">
           <button type="button" onClick={onClose} disabled={saving}
-            className="rounded-md border border-slate-300 px-4 py-2 text-sm hover:bg-slate-100 disabled:opacity-50">
+            className="btn-secondary disabled:opacity-50">
             Cancel
           </button>
           <button type="submit" disabled={saving || batches.loading || Boolean(batches.error)}
-            className="rounded-md bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60">
+            className="btn-primary disabled:cursor-not-allowed disabled:opacity-60">
             {saving ? 'Saving…' : 'Save'}
           </button>
         </div>

@@ -45,7 +45,7 @@ export default function StudentsPage() {
       <div className="flex items-center justify-between">
         <h1 className="text-2xl font-semibold text-slate-900">Students</h1>
         <button onClick={() => openForm(null)}
-          className="rounded-md bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700">
+          className="btn-primary">
           New student
         </button>
       </div>
@@ -70,7 +70,7 @@ export default function StudentsPage() {
           ) : (
             <EmptyState title="No students yet" message="Add your first student and choose the batches they attend.">
               <button onClick={() => openForm(null)}
-                className="rounded-md bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700">
+                className="btn-primary">
                 New student
               </button>
             </EmptyState>

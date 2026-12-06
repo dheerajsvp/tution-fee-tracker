@@ -2,6 +2,7 @@ package com.tuition.feetracker.report;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.List;
 import java.util.Optional;
 
 import org.springframework.data.domain.Page;
@@ -70,4 +71,8 @@ public interface ReportRepository extends Repository<Due, Long> {
             group by d.id, s.id, s.name, b.id, b.name, d.month, d.amount
             """)
     Optional<DueRecord> findDueById(@Param("dueId") Long dueId);
+
+    /** Every month that has at least one due, newest first (so the screens can open on a month that has data). */
+    @Query("select distinct d.month from Due d order by d.month desc")
+    List<LocalDate> findMonthsWithDues();
 }
