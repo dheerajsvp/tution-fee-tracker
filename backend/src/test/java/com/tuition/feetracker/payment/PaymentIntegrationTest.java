@@ -22,52 +22,66 @@ import org.springframework.jdbc.core.JdbcTemplate;
 
 import com.tuition.feetracker.common.ConflictException;
 import com.tuition.feetracker.due.DueStatus;
+import com.tuition.feetracker.support.TestData;
 
 /**
- * Real database + seed data. It uses seeded dues that have no payments yet:
- *   due 5 = 800.00 (Kabir, Spoken English)    due 8 = 1200.00 (Rohan, Science)
- * and deletes the payments it creates, because the service commits for real.
+ * Real database, with its OWN data (see TestData), so it does not depend on the seed or on payments you have
+ * recorded in the app. Each test gets fresh, unpaid dues for one pupil in a month nothing else uses:
+ *   an 800.00 due, a 1200.00 due, and a 1200.00 due that already has payments of 700 and 300.
  */
 @SpringBootTest
 class PaymentIntegrationTest {
 
-    private static final long DUE_800 = 5L;
-    private static final long DUE_1200 = 8L;
-
     @Autowired private PaymentService service;
     @Autowired private JdbcTemplate jdbc;
 
+    private TestData data;
+    private long due800, due1200;
+    private long firstPaymentOnSettledDue, lastPaymentOnSettledDue;
+
     @BeforeEach
+    void setUp() {
+        data = new TestData(jdbc);
+        long batch = data.batch("Batch", "800.00", true);
+        long pupil = data.student("Pupil", true);
+        due800 = data.due(pupil, batch, LocalDate.of(2098, 7, 1), "800.00");
+        due1200 = data.due(pupil, batch, LocalDate.of(2098, 8, 1), "1200.00");
+
+        long settled = data.due(pupil, batch, LocalDate.of(2098, 9, 1), "1200.00");
+        firstPaymentOnSettledDue = data.payment(settled, "700.00", "2098-09-04", "CASH");
+        lastPaymentOnSettledDue = data.payment(settled, "300.00", "2098-09-18", "CASH");
+    }
+
     @AfterEach
-    void cleanUp() {
-        jdbc.update("delete from payments where due_id in (?, ?)", DUE_800, DUE_1200);
+    void tearDown() {
+        data.cleanUp();
     }
 
     @Test
     void partialPaymentsThenPayingTheRestSettlesTheDue() {
-        PaymentResponse first = service.record(pay(DUE_800, "400.00"));
-        PaymentResponse second = service.record(pay(DUE_800, "300.00"));
+        PaymentResponse first = service.record(pay(due800, "400.00"));
+        PaymentResponse second = service.record(pay(due800, "300.00"));
 
         assertEquals(new BigDecimal("400.00"), first.balance().outstanding());
         assertEquals(new BigDecimal("100.00"), second.balance().outstanding());
         assertEquals(DueStatus.PARTIAL, second.balance().status());
 
         // 200 is more than the 100 left: rejected, and nothing is stored
-        assertThrows(ConflictException.class, () -> service.record(pay(DUE_800, "200.00")));
-        assertEquals(2, paymentCount(DUE_800));
+        assertThrows(ConflictException.class, () -> service.record(pay(due800, "200.00")));
+        assertEquals(2, paymentCount(due800));
 
-        PaymentResponse last = service.record(pay(DUE_800, "100.00"));
+        PaymentResponse last = service.record(pay(due800, "100.00"));
         assertEquals(DueStatus.PAID, last.balance().status());
         assertEquals(new BigDecimal("0.00"), last.balance().outstanding());
-        assertThrows(ConflictException.class, () -> service.record(pay(DUE_800, "0.01")));   // fully paid now
+        assertThrows(ConflictException.class, () -> service.record(pay(due800, "0.01")));   // fully paid now
     }
 
     @Test
     void theDatabaseSumMatchesWhatTheApiReported() {
-        service.record(pay(DUE_800, "250.50"));
-        service.record(pay(DUE_800, "100.25"));
+        service.record(pay(due800, "250.50"));
+        service.record(pay(due800, "100.25"));
 
-        BigDecimal stored = jdbc.queryForObject("select sum(amount) from payments where due_id = ?", BigDecimal.class, DUE_800);
+        BigDecimal stored = jdbc.queryForObject("select sum(amount) from payments where due_id = ?", BigDecimal.class, due800);
         assertEquals(new BigDecimal("350.75"), stored);
         assertEquals(new BigDecimal("449.25"), new BigDecimal("800.00").subtract(stored));
     }
@@ -79,7 +93,7 @@ class PaymentIntegrationTest {
         Callable<Boolean> payAll = () -> {
             startTogether.await();
             try {
-                service.record(pay(DUE_1200, "1200.00"));
+                service.record(pay(due1200, "1200.00"));
                 return true;
             } catch (ConflictException e) {
                 return false;
@@ -99,17 +113,15 @@ class PaymentIntegrationTest {
         } finally {
             pool.shutdown();
         }
-        BigDecimal stored = jdbc.queryForObject("select sum(amount) from payments where due_id = ?", BigDecimal.class, DUE_1200);
+        BigDecimal stored = jdbc.queryForObject("select sum(amount) from payments where due_id = ?", BigDecimal.class, due1200);
         assertEquals(new BigDecimal("1200.00"), stored);   // never 2400
     }
 
     @Test
     void receiptsShowTheBalanceAsItWasAtEachPayment() {
-        // seed: due 2 (1200) was paid in two parts, 700 and then 300
-        List<Long> paymentIds = jdbc.queryForList("select id from payments where due_id = 2 order by id", Long.class);
-
-        ReceiptResponse first = service.receipt(paymentIds.get(0));
-        ReceiptResponse second = service.receipt(paymentIds.get(1));
+        // the settled due (1200) was paid in two parts, 700 and then 300
+        ReceiptResponse first = service.receipt(firstPaymentOnSettledDue);
+        ReceiptResponse second = service.receipt(lastPaymentOnSettledDue);
 
         assertEquals(new BigDecimal("700.00"), first.amountPaid());
         assertEquals(new BigDecimal("700.00"), first.paidSoFar());
@@ -119,10 +131,10 @@ class PaymentIntegrationTest {
         assertEquals(new BigDecimal("1000.00"), second.paidSoFar());
         assertEquals(new BigDecimal("200.00"), second.balanceRemaining());
         assertEquals(new BigDecimal("1200.00"), second.totalDue());
-        assertEquals("Aarav Sharma", second.studentName());
-        assertEquals("Science Class 9", second.batchName());
-        assertEquals("2026-11", second.month().toString());
-        assertEquals(String.format("RCP-%06d", paymentIds.get(1)), second.receiptNumber());
+        assertEquals(TestData.PREFIX + "Pupil", second.studentName());
+        assertEquals(TestData.PREFIX + "Batch", second.batchName());
+        assertEquals("2098-09", second.month().toString());
+        assertEquals(String.format("RCP-%06d", lastPaymentOnSettledDue), second.receiptNumber());
     }
 
     private static PaymentRequest pay(long dueId, String amount) {

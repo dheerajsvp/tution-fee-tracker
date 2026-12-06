@@ -267,3 +267,8 @@ Note for contributors on Windows: do not `import { describe, it, expect } from '
 
 ### Tests added (frontend: 21 in total)
 `dashboardPage.test.jsx`: home page and default month, the three totals with the percentage, changing the month, an empty month, a fully collected month, the link to the filtered pending list (and that the list opens on that month), the server's error message, and a cleared month.
+
+### Integration tests build their own data (backend)
+The integration tests (`ReportIntegrationTest`, `FeeHistoryIntegrationTest`, `PaymentIntegrationTest`, `DueGenerationIntegrationTest`) **do not rely on the seed data**. `support/TestData` creates its own batches, students, dues and payments (all named `ZZTEST ...`, in far-future months such as May 2098) and deletes them afterwards, even removing leftovers of an earlier crashed run. So they pass on a fresh database **and** on a database where you have generated dues, recorded payments or closed batches by hand. This was checked by deliberately polluting the database and running the whole suite, and by planting six bugs (removed `HAVING`, inner instead of left join, removed row lock, removed overpayment check, removed active-student filter, removed month ordering): every one was caught.
+
+The only data the tests still take from the migrations is the seeded `admin` account (used by the duplicate-username and login tests).
