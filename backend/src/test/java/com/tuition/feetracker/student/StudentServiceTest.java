@@ -1,6 +1,8 @@
 package com.tuition.feetracker.student;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.never;
@@ -64,6 +66,7 @@ class StudentServiceTest {
 
         assertEquals(2, response.batches().size());
         assertEquals(true, response.active());
+        assertTrue(response.batches().stream().allMatch(StudentResponse.BatchSummary::active));   // both batches are open
     }
 
     @Test
@@ -103,6 +106,7 @@ class StudentServiceTest {
 
         verify(enrollmentRepository, never()).save(any());
         assertEquals(1, response.batches().size());
+        assertFalse(response.batches().get(0).active());   // the response tells the UI this batch is closed
     }
 
     @Test

@@ -204,3 +204,9 @@ Stack: React 19 + Vite, **Tailwind CSS v4**, react-router-dom, axios. (The brief
 - **Batch rules match the backend:** an inactive batch cannot be newly joined, so it is disabled in the list. A student who is already in a batch that was closed later keeps it visible, and can untick it.
 - The batch checklist loads up to 100 batches (the backend maximum per page), which is plenty for a small centre. It has its own loading and error state inside the form, and **Save is disabled until batches have loaded**.
 - Deactivating asks first in the shared `components/ConfirmModal.jsx`, which the Batches page now uses too (it replaced a copy-pasted dialog). `components/TextField.jsx` wires a label, an input and its error message together for screen readers.
+
+### Inactive batches on the Students page (done)
+- Each batch inside a student's API response now includes `active` (`StudentResponse.BatchSummary`), so the UI can tell which batches are closed.
+- On the Students page an open batch is an indigo chip. A **closed batch is a grey, struck-through chip marked "inactive"**, so it is obvious it will not be billed.
+- An **active student whose batches are all closed** gets the note "No active batches, so no dues will be generated". Inactive students do not get it, because their grey row already says so.
+- A student's row is only greyed when the **student** is inactive. Closing a batch never changes its students, it only stops new enrolments and new dues for that batch.

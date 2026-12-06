@@ -101,12 +101,11 @@ export default function StudentsPage() {
                       </td>
                       <td className="px-4 py-3">
                         <div className="flex flex-wrap gap-1">
-                          {student.batches.map((batch) => (
-                            <span key={batch.id} className="rounded bg-indigo-50 px-2 py-0.5 text-xs text-indigo-700">
-                              {batch.name}
-                            </span>
-                          ))}
+                          {student.batches.map((batch) => <BatchChip key={batch.id} batch={batch} />)}
                         </div>
+                        {student.active && student.batches.every((batch) => !batch.active) && (
+                          <p className="mt-1 text-xs text-amber-600">No active batches, so no dues will be generated</p>
+                        )}
                       </td>
                       <td className="px-4 py-3">
                         <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${
@@ -153,5 +152,19 @@ export default function StudentsPage() {
         </ConfirmModal>
       )}
     </div>
+  )
+}
+
+/** An open batch is an indigo chip. A closed batch is grey and struck through, so it is obvious it will not be billed. */
+function BatchChip({ batch }) {
+  if (batch.active) {
+    return <span className="rounded bg-indigo-50 px-2 py-0.5 text-xs text-indigo-700">{batch.name}</span>
+  }
+  return (
+    <span title="This batch is inactive: no new dues are generated for it"
+      className="rounded bg-slate-100 px-2 py-0.5 text-xs text-slate-400">
+      <span className="line-through">{batch.name}</span>
+      <span className="ml-1 text-[10px] tracking-wide uppercase">inactive</span>
+    </span>
   )
 }
