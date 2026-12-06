@@ -13,6 +13,19 @@ A small web app for a tuition centre to track **monthly fees and pending dues**:
 - **Dashboard**: total due, collected and pending for the selected month, plus a bar per batch showing which batches still owe
 - **Student fee history** page
 
+### Screenshots
+
+Taken from the running app with the sample data (November 2026).
+
+| Login | Dashboard |
+| --- | --- |
+| ![Login page](docs/screenshots/login.png) | ![Dashboard with totals and fees by batch](docs/screenshots/dashboard.png) |
+
+| Pending dues (overdue rows marked) | Receipt after a part payment |
+| --- | --- |
+| ![Pending dues report](docs/screenshots/pending-dues.png) | ![Receipt showing the balance remaining](docs/screenshots/receipt.png) |
+
+
 ---
 
 ## 1. Run it
