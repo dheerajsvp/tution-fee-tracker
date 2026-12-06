@@ -25,6 +25,24 @@ Taken from the running app with the sample data (November 2026).
 | --- | --- |
 | ![Pending dues report](docs/screenshots/pending-dues.png) | ![Receipt showing the balance remaining](docs/screenshots/receipt.png) |
 
+<details>
+<summary>More screenshots: generating dues twice, recording a payment, fee history</summary>
+
+**Generate dues, run again for a month that already has dues.** Nothing new is created, so duplicates cannot happen:
+
+![Generate dues: second run creates nothing](docs/screenshots/generate-dues.png)
+
+**Record payment.** The outstanding balance (due amount minus everything paid so far) is shown before paying:
+
+![Record payment page](docs/screenshots/record-payment.png)
+
+**Student fee history.** Every due with its payments; the part payments add up to the balance:
+
+![Student fee history](docs/screenshots/fee-history.png)
+
+</details>
+
+
 
 ---
 
