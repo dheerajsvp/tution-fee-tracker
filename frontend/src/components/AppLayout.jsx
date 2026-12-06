@@ -18,16 +18,16 @@ export default function AppLayout() {
 
   const linkClass = ({ isActive }) =>
     `flex items-center gap-1.5 whitespace-nowrap rounded-md px-3 py-1.5 text-sm font-medium transition-colors ${
-      isActive ? 'bg-brand-600 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+      isActive ? 'bg-brand-50 text-brand-700' : 'text-stone-500 hover:bg-stone-100 hover:text-stone-900'
     }`
 
   return (
     <div className="min-h-screen">
-      <header className="sticky top-0 z-10 border-b border-slate-200 bg-white/90 backdrop-blur print:hidden">
-        <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 py-3">
+      <header className="sticky top-0 z-10 border-b border-stone-200 bg-white print:hidden">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-6 gap-y-2 px-6 py-3.5">
           <div className="flex items-center gap-2.5">
             <BrandMark />
-            <span className="text-base font-semibold text-slate-900">Fee Tracker</span>
+            <span className="text-base font-semibold text-stone-900">Fee Tracker</span>
           </div>
 
           {/* On small screens the menu moves to its own row and scrolls sideways if it does not fit */}
@@ -41,7 +41,7 @@ export default function AppLayout() {
           </nav>
 
           <div className="flex items-center gap-3 text-sm">
-            <span className="flex items-center gap-2 text-slate-700">
+            <span className="flex items-center gap-2 text-stone-700">
               <span aria-hidden="true" className="grid h-7 w-7 place-items-center rounded-full bg-brand-100 text-xs font-semibold text-brand-700 uppercase">
                 {user.username.charAt(0)}
               </span>
@@ -51,7 +51,7 @@ export default function AppLayout() {
           </div>
         </div>
       </header>
-      <main className="mx-auto max-w-5xl px-4 py-8">
+      <main className="mx-auto max-w-6xl px-6 py-10">
         <Outlet />
       </main>
     </div>

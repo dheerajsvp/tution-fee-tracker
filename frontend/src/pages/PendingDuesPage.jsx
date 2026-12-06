@@ -15,7 +15,7 @@ const PAGE_SIZE = 10
 const NO_FILTERS = { month: '', batchId: '', studentId: '' }
 
 const selectClass =
-  'w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm focus:border-brand-500 focus:ring-2 focus:ring-brand-200 focus:outline-none'
+  'w-full rounded-md border border-stone-300 bg-white px-3 py-2 text-sm focus:border-brand-500 focus:ring-2 focus:ring-brand-200 focus:outline-none'
 
 export default function PendingDuesPage() {
   // The dashboard links here with ?month=2026-11 to open the list already filtered to that month
@@ -48,19 +48,19 @@ export default function PendingDuesPage() {
 
   return (
     <div>
-      <h1 className="text-2xl font-bold tracking-tight text-slate-900">Pending dues</h1>
-      <p className="mt-1 text-sm text-slate-600">
+      <h1 className="text-2xl font-semibold tracking-tight text-stone-900">Pending dues</h1>
+      <p className="mt-1 text-sm text-stone-600">
         Dues that still have something to pay. Rows past their due date (the 10th of the month) are highlighted.
       </p>
 
-      <div className="mt-5 grid gap-3 rounded-xl border border-slate-200 bg-white shadow-sm p-4 sm:grid-cols-4">
+      <div className="mt-5 grid gap-3 rounded-lg border border-stone-200 bg-white p-4 sm:grid-cols-4">
         <div>
-          <label htmlFor="filter-month" className="block text-xs font-medium text-slate-600">Month</label>
+          <label htmlFor="filter-month" className="block text-xs font-medium text-stone-600">Month</label>
           <input id="filter-month" type="month" value={filters.month}
             onChange={(e) => changeFilter('month', e.target.value)} className={`mt-1 ${selectClass}`} />
         </div>
         <div>
-          <label htmlFor="filter-batch" className="block text-xs font-medium text-slate-600">Batch</label>
+          <label htmlFor="filter-batch" className="block text-xs font-medium text-stone-600">Batch</label>
           <select id="filter-batch" value={filters.batchId} onChange={(e) => changeFilter('batchId', e.target.value)}
             disabled={batches.loading || Boolean(batches.error)} className={`mt-1 ${selectClass}`}>
             <option value="">All batches</option>
@@ -71,7 +71,7 @@ export default function PendingDuesPage() {
           {batches.error && <p className="mt-1 text-xs text-red-600">Could not load batches</p>}
         </div>
         <div>
-          <label htmlFor="filter-student" className="block text-xs font-medium text-slate-600">Student</label>
+          <label htmlFor="filter-student" className="block text-xs font-medium text-stone-600">Student</label>
           <select id="filter-student" value={filters.studentId} onChange={(e) => changeFilter('studentId', e.target.value)}
             disabled={students.loading || Boolean(students.error)} className={`mt-1 ${selectClass}`}>
             <option value="">All students</option>
@@ -83,7 +83,7 @@ export default function PendingDuesPage() {
         </div>
         <div className="flex items-end">
           <button onClick={() => { setFilters(NO_FILTERS); setPage(0) }} disabled={!filtersActive}
-            className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-40">
+            className="w-full rounded-md border border-stone-300 px-3 py-2 text-sm hover:bg-stone-100 disabled:cursor-not-allowed disabled:opacity-40">
             Clear filters
           </button>
         </div>
@@ -101,10 +101,10 @@ export default function PendingDuesPage() {
         )}
         {!loading && !error && data.totalElements > 0 && (
           <>
-            <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-sm">
+            <div className="overflow-x-auto rounded-lg border border-stone-200 bg-white">
               <table className="w-full text-left text-sm">
                 <caption className="sr-only">Pending dues</caption>
-                <thead className="border-b border-slate-200 bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
+                <thead className="border-b border-stone-200 bg-stone-50 text-xs uppercase tracking-wide text-stone-500">
                   <tr>
                     <th scope="col" className="px-4 py-3 font-medium">Student</th>
                     <th scope="col" className="px-4 py-3 font-medium">Batch</th>
@@ -117,16 +117,16 @@ export default function PendingDuesPage() {
                     <th scope="col" className="px-4 py-3 text-right font-medium">Action</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100">
+                <tbody className="divide-y divide-stone-100">
                   {data.content.map((row) => (
-                    <tr key={row.dueId} className={row.overdue ? 'bg-red-50' : ''}>
+                    <tr key={row.dueId} className={row.overdue ? 'bg-red-50/60' : ''}>
                       <td className="px-4 py-3 font-medium">{row.studentName}</td>
                       <td className="px-4 py-3">{row.batchName}</td>
                       <td className="px-4 py-3">{formatMonth(row.month)}</td>
                       <td className="px-4 py-3 whitespace-nowrap">
                         {formatDate(row.dueDate)}
                         {row.overdue && (
-                          <span className="ml-2 rounded-full bg-red-600 px-2 py-0.5 text-xs font-medium text-white">Overdue</span>
+                          <span className="ml-2 rounded-full bg-red-50 px-2 py-0.5 text-xs font-medium text-red-700 ring-1 ring-inset ring-red-200">Overdue</span>
                         )}
                       </td>
                       <td className="px-4 py-3 text-right tabular-nums">{formatMoney(row.dueAmount)}</td>

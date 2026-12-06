@@ -62,7 +62,7 @@ export default function BatchFormModal({ batch, onClose, onSaved }) {
   }
 
   const inputClass =
-    'mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:border-brand-500 focus:ring-2 focus:ring-brand-200 focus:outline-none aria-invalid:border-red-500'
+    'mt-1 w-full rounded-md border border-stone-300 px-3 py-2 text-sm focus:border-brand-500 focus:ring-2 focus:ring-brand-200 focus:outline-none aria-invalid:border-red-500'
 
   return (
     <Modal title={isEdit ? 'Edit batch' : 'New batch'} onClose={onClose} busy={saving}>
@@ -72,29 +72,29 @@ export default function BatchFormModal({ batch, onClose, onSaved }) {
         )}
 
         <div>
-          <label htmlFor="batch-name" className="block text-sm font-medium text-slate-700">Name</label>
+          <label htmlFor="batch-name" className="block text-sm font-medium text-stone-700">Name</label>
           <input id="batch-name" autoFocus value={values.name} onChange={(e) => setField('name', e.target.value)}
             aria-invalid={Boolean(fieldErrors.name)} className={inputClass} placeholder="Maths Class 10" />
           {fieldErrors.name && <p className="mt-1 text-xs text-red-600">{fieldErrors.name}</p>}
         </div>
 
         <div>
-          <label htmlFor="batch-subject" className="block text-sm font-medium text-slate-700">Subject</label>
+          <label htmlFor="batch-subject" className="block text-sm font-medium text-stone-700">Subject</label>
           <input id="batch-subject" value={values.subject} onChange={(e) => setField('subject', e.target.value)}
             aria-invalid={Boolean(fieldErrors.subject)} className={inputClass} placeholder="Mathematics" />
           {fieldErrors.subject && <p className="mt-1 text-xs text-red-600">{fieldErrors.subject}</p>}
         </div>
 
         <div>
-          <label htmlFor="batch-fee" className="block text-sm font-medium text-slate-700">Monthly fee (₹)</label>
+          <label htmlFor="batch-fee" className="block text-sm font-medium text-stone-700">Monthly fee (₹)</label>
           <input id="batch-fee" inputMode="decimal" value={values.monthlyFee} onChange={(e) => setField('monthlyFee', e.target.value)}
             aria-invalid={Boolean(fieldErrors.monthlyFee)} className={inputClass} placeholder="1500" />
           {fieldErrors.monthlyFee && <p className="mt-1 text-xs text-red-600">{fieldErrors.monthlyFee}</p>}
-          <p className="mt-1 text-xs text-slate-500">A fee of 0 is allowed (a free batch), but no dues are generated for it.</p>
+          <p className="mt-1 text-xs text-stone-500">A fee of 0 is allowed (a free batch), but no dues are generated for it.</p>
         </div>
 
         {isEdit && (
-          <label className="flex items-center gap-2 text-sm text-slate-700">
+          <label className="flex items-center gap-2 text-sm text-stone-700">
             <input type="checkbox" checked={values.active} onChange={(e) => setField('active', e.target.checked)} />
             Active (inactive batches get no new students or dues)
           </label>

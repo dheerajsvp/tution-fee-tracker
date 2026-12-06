@@ -56,22 +56,19 @@ export default function LoginPage() {
   }
 
   const inputClass =
-    'mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm shadow-sm focus:border-brand-500 focus:ring-2 focus:ring-brand-200 focus:outline-none aria-invalid:border-red-500'
+    'mt-1 w-full rounded-md border border-stone-300 px-3 py-2 text-sm focus:border-brand-500 focus:ring-2 focus:ring-brand-200 focus:outline-none aria-invalid:border-red-500'
 
   return (
     <main className="grid min-h-screen lg:grid-cols-2">
       {/* Left: what the app is for. Hidden on small screens, where the form gets all the room. */}
-      <aside className="relative hidden overflow-hidden bg-gradient-to-br from-brand-600 via-brand-700 to-brand-900 p-12 text-white lg:flex lg:flex-col lg:justify-between">
-        <div aria-hidden="true" className="absolute -top-24 -right-24 h-72 w-72 rounded-full bg-white/10" />
-        <div aria-hidden="true" className="absolute -bottom-32 -left-16 h-80 w-80 rounded-full bg-white/5" />
-
+      <aside className="relative hidden overflow-hidden bg-brand-900 p-12 text-white lg:flex lg:flex-col lg:justify-between">
         <div className="relative flex items-center gap-3">
-          <span aria-hidden="true" className="grid h-10 w-10 place-items-center rounded-xl bg-white/15 text-xl font-bold ring-1 ring-white/30">₹</span>
+          <span aria-hidden="true" className="grid h-10 w-10 place-items-center rounded-lg bg-white/10 text-xl font-semibold ring-1 ring-white/20">₹</span>
           <span className="text-xl font-semibold tracking-tight">Fee Tracker</span>
         </div>
 
         <div className="relative">
-          <p className="text-4xl leading-tight font-bold tracking-tight">Know who has paid,<br />and who hasn&apos;t.</p>
+          <p className="text-4xl leading-tight font-semibold tracking-tight">Know who has paid,<br />and who hasn&apos;t.</p>
           <p className="mt-4 max-w-md text-brand-100">
             Monthly fees, part payments and pending dues for your tuition centre, in one place.
           </p>
@@ -91,17 +88,17 @@ export default function LoginPage() {
       </aside>
 
       {/* Right: the sign-in form */}
-      <div className="flex items-center justify-center bg-gradient-to-br from-brand-50 via-white to-slate-100 px-4 py-12">
+      <div className="flex items-center justify-center bg-stone-50 px-4 py-12">
         <div className="w-full max-w-sm">
           <div className="mb-8 flex items-center gap-3 lg:hidden">
             <BrandMark />
-            <span className="text-lg font-semibold text-slate-900">Fee Tracker</span>
+            <span className="text-lg font-semibold text-stone-900">Fee Tracker</span>
           </div>
 
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">Sign in</h1>
-          <p className="mt-1 text-sm text-slate-500">Sign in to manage fees and dues.</p>
+          <h1 className="text-2xl font-semibold tracking-tight text-stone-900">Sign in</h1>
+          <p className="mt-1 text-sm text-stone-500">Sign in to manage fees and dues.</p>
 
-          <form onSubmit={handleSubmit} noValidate className="mt-7 space-y-4 rounded-2xl bg-white p-6 shadow-lg ring-1 ring-slate-200">
+          <form onSubmit={handleSubmit} noValidate className="mt-7 space-y-4 rounded-lg border border-stone-200 bg-white p-6">
             {serverError && (
               <div role="alert" className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-700">
                 {serverError}
@@ -109,14 +106,14 @@ export default function LoginPage() {
             )}
 
             <div>
-              <label htmlFor="username" className="block text-sm font-medium text-slate-700">Username</label>
+              <label htmlFor="username" className="block text-sm font-medium text-stone-700">Username</label>
               <input id="username" type="text" autoComplete="username" autoFocus value={username}
                 onChange={(e) => setUsername(e.target.value)} aria-invalid={Boolean(fieldErrors.username)} className={inputClass} />
               {fieldErrors.username && <p className="mt-1 text-xs text-red-600">{fieldErrors.username}</p>}
             </div>
 
             <div>
-              <label htmlFor="password" className="block text-sm font-medium text-slate-700">Password</label>
+              <label htmlFor="password" className="block text-sm font-medium text-stone-700">Password</label>
               <input id="password" type="password" autoComplete="current-password" value={password}
                 onChange={(e) => setPassword(e.target.value)} aria-invalid={Boolean(fieldErrors.password)} className={inputClass} />
               {fieldErrors.password && <p className="mt-1 text-xs text-red-600">{fieldErrors.password}</p>}

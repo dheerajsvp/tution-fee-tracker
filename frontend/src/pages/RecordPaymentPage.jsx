@@ -93,25 +93,25 @@ function PaymentForm({ dueId }) {
   return (
     <div className="max-w-xl">
       <Link to="/dues/pending" className="text-sm text-brand-600 hover:underline">← Pending dues</Link>
-      <h1 className="mt-2 text-2xl font-bold tracking-tight text-slate-900">Record payment</h1>
+      <h1 className="mt-2 text-2xl font-semibold tracking-tight text-stone-900">Record payment</h1>
 
-      <dl className="mt-5 grid grid-cols-2 gap-x-6 gap-y-3 rounded-xl border border-slate-200 bg-white shadow-sm p-5 text-sm">
-        <div><dt className="text-slate-500">Student</dt><dd className="font-medium">{due.studentName}</dd></div>
-        <div><dt className="text-slate-500">Batch</dt><dd className="font-medium">{due.batchName}</dd></div>
-        <div><dt className="text-slate-500">Month</dt><dd className="font-medium">{formatMonth(due.month)}</dd></div>
+      <dl className="mt-5 grid grid-cols-2 gap-x-6 gap-y-3 rounded-lg border border-stone-200 bg-white p-6 text-sm">
+        <div><dt className="text-stone-500">Student</dt><dd className="font-medium">{due.studentName}</dd></div>
+        <div><dt className="text-stone-500">Batch</dt><dd className="font-medium">{due.batchName}</dd></div>
+        <div><dt className="text-stone-500">Month</dt><dd className="font-medium">{formatMonth(due.month)}</dd></div>
         <div>
-          <dt className="text-slate-500">Due date</dt>
+          <dt className="text-stone-500">Due date</dt>
           <dd className="font-medium">
             {formatDate(due.dueDate)}
-            {due.overdue && <span className="ml-2 rounded-full bg-red-600 px-2 py-0.5 text-xs font-medium text-white">Overdue</span>}
+            {due.overdue && <span className="ml-2 rounded-full bg-red-50 px-2 py-0.5 text-xs font-medium text-red-700 ring-1 ring-inset ring-red-200">Overdue</span>}
           </dd>
         </div>
-        <div><dt className="text-slate-500">Due amount</dt><dd className="font-medium tabular-nums">{formatMoney(due.dueAmount)}</dd></div>
-        <div><dt className="text-slate-500">Paid so far</dt><dd className="font-medium tabular-nums">{formatMoney(due.paid)}</dd></div>
-        <div className="col-span-2 flex items-center justify-between border-t border-slate-100 pt-3">
+        <div><dt className="text-stone-500">Due amount</dt><dd className="font-medium tabular-nums">{formatMoney(due.dueAmount)}</dd></div>
+        <div><dt className="text-stone-500">Paid so far</dt><dd className="font-medium tabular-nums">{formatMoney(due.paid)}</dd></div>
+        <div className="col-span-2 flex items-center justify-between border-t border-stone-100 pt-3">
           <div>
-            <dt className="text-slate-500">Outstanding</dt>
-            <dd className="text-xl font-semibold tabular-nums text-slate-900">{formatMoney(due.outstanding)}</dd>
+            <dt className="text-stone-500">Outstanding</dt>
+            <dd className="text-xl font-semibold tabular-nums text-stone-900">{formatMoney(due.outstanding)}</dd>
           </div>
           <StatusBadge status={due.status} />
         </div>
@@ -122,7 +122,7 @@ function PaymentForm({ dueId }) {
           This due is fully paid. There is nothing left to record.
         </div>
       ) : (
-        <form onSubmit={handleSubmit} noValidate className="mt-5 space-y-4 rounded-xl border border-slate-200 bg-white shadow-sm p-5">
+        <form onSubmit={handleSubmit} noValidate className="mt-5 space-y-4 rounded-lg border border-stone-200 bg-white p-6">
           {serverError && (
             <div role="alert" className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-700">{serverError}</div>
           )}
@@ -141,9 +141,9 @@ function PaymentForm({ dueId }) {
             <TextField id="paid-on" label="Payment date" type="date" max={today()} value={values.paidOn}
               onChange={(e) => setField('paidOn', e.target.value)} error={fieldErrors.paidOn} />
             <div>
-              <label htmlFor="mode" className="block text-sm font-medium text-slate-700">Payment mode</label>
+              <label htmlFor="mode" className="block text-sm font-medium text-stone-700">Payment mode</label>
               <select id="mode" value={values.mode} onChange={(e) => setField('mode', e.target.value)}
-                className="mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm focus:border-brand-500 focus:ring-2 focus:ring-brand-200 focus:outline-none">
+                className="mt-1 w-full rounded-md border border-stone-300 bg-white px-3 py-2 text-sm focus:border-brand-500 focus:ring-2 focus:ring-brand-200 focus:outline-none">
                 {PAYMENT_MODES.map((mode) => <option key={mode.value} value={mode.value}>{mode.label}</option>)}
               </select>
             </div>

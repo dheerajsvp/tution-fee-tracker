@@ -2,7 +2,7 @@
 export default function BrandMark({ className = 'h-9 w-9 text-lg' }) {
   return (
     <span aria-hidden="true"
-      className={`grid place-items-center rounded-xl bg-gradient-to-br from-brand-500 to-brand-700 font-bold text-white shadow-sm ${className}`}>
+      className={`grid place-items-center rounded-lg bg-brand-600 font-semibold text-white ${className}`}>
       ₹
     </span>
   )

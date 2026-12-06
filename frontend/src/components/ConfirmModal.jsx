@@ -23,7 +23,7 @@ export default function ConfirmModal({ title, confirmLabel, busyLabel, onConfirm
 
   return (
     <Modal title={title} onClose={onClose} busy={busy}>
-      <div className="text-sm text-slate-600">{children}</div>
+      <div className="text-sm text-stone-600">{children}</div>
       {error && <div role="alert" className="mt-3 rounded-md bg-red-50 px-3 py-2 text-sm text-red-700">{error}</div>}
       <div className="mt-5 flex justify-end gap-2">
         <button onClick={onClose} disabled={busy}

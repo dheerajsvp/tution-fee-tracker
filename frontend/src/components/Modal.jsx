@@ -12,13 +12,13 @@ export default function Modal({ title, onClose, busy = false, wide = false, chil
 
   return (
     <div
-      className="fixed inset-0 z-10 flex items-center justify-center bg-slate-900/50 px-4"
+      className="fixed inset-0 z-10 flex items-center justify-center bg-stone-900/40 px-4"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget && !busy) onClose()
       }}
     >
-      <div role="dialog" aria-modal="true" aria-labelledby="modal-title" className={`max-h-[90vh] w-full overflow-y-auto rounded-xl bg-white p-6 shadow-xl ${wide ? 'max-w-lg' : 'max-w-md'}`}>
-        <h2 id="modal-title" className="text-lg font-semibold text-slate-900">{title}</h2>
+      <div role="dialog" aria-modal="true" aria-labelledby="modal-title" className={`max-h-[90vh] w-full overflow-y-auto rounded-lg border border-stone-200 bg-white p-7 ${wide ? 'max-w-lg' : 'max-w-md'}`}>
+        <h2 id="modal-title" className="text-lg font-semibold text-stone-900">{title}</h2>
         <div className="mt-4">{children}</div>
       </div>
     </div>

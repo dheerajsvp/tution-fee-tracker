@@ -109,24 +109,24 @@ export default function StudentFormModal({ student, onClose, onSaved }) {
         </div>
 
         <fieldset>
-          <legend className="text-sm font-medium text-slate-700">Batches</legend>
+          <legend className="text-sm font-medium text-stone-700">Batches</legend>
           {batches.loading && <LoadingState label="Loading batches…" />}
           {!batches.loading && batches.error && <ErrorBanner message={batches.error} onRetry={batches.reload} />}
           {!batches.loading && !batches.error && batches.data.content.length === 0 && (
-            <p className="mt-2 text-sm text-slate-500">There are no batches yet. Create a batch first, then add students.</p>
+            <p className="mt-2 text-sm text-stone-500">There are no batches yet. Create a batch first, then add students.</p>
           )}
           {!batches.loading && !batches.error && batches.data.content.length > 0 && (
-            <ul className="mt-2 max-h-48 space-y-1 overflow-y-auto rounded-md border border-slate-200 p-2">
+            <ul className="mt-2 max-h-48 space-y-1 overflow-y-auto rounded-md border border-stone-200 p-2">
               {batches.data.content.map((batch) => {
                 // Joining an inactive batch is rejected by the backend. A student who is already in one can stay or leave.
                 const locked = !batch.active && !originalBatchIds.has(batch.id)
                 return (
                   <li key={batch.id}>
-                    <label className={`flex items-center gap-2 rounded px-2 py-1 text-sm ${locked ? 'text-slate-400' : 'hover:bg-slate-50'}`}>
+                    <label className={`flex items-center gap-2 rounded px-2 py-1 text-sm ${locked ? 'text-stone-400' : 'hover:bg-stone-50'}`}>
                       <input type="checkbox" disabled={locked} checked={values.batchIds.has(batch.id)}
                         onChange={() => toggleBatch(batch.id)} />
                       <span className="font-medium">{batch.name}</span>
-                      <span className="text-slate-500">{batch.subject} · {formatMoney(batch.monthlyFee)}</span>
+                      <span className="text-stone-500">{batch.subject} · {formatMoney(batch.monthlyFee)}</span>
                       {!batch.active && <span className="ml-auto text-xs">inactive</span>}
                     </label>
                   </li>
@@ -138,7 +138,7 @@ export default function StudentFormModal({ student, onClose, onSaved }) {
         </fieldset>
 
         {isEdit && (
-          <label className="flex items-center gap-2 text-sm text-slate-700">
+          <label className="flex items-center gap-2 text-sm text-stone-700">
             <input type="checkbox" checked={values.active} onChange={(e) => setField('active', e.target.checked)} />
             Active (inactive students get no new dues)
           </label>

@@ -23,9 +23,9 @@ export default function FeeHistoryPage() {
       {!loading && !error && (
         <>
           <div className="mt-2 flex flex-wrap items-center gap-3">
-            <h1 className="text-2xl font-bold tracking-tight text-slate-900">Fee history: {history.studentName}</h1>
+            <h1 className="text-2xl font-semibold tracking-tight text-stone-900">Fee history: {history.studentName}</h1>
             {!history.active && (
-              <span className="rounded-full bg-slate-200 px-2 py-0.5 text-xs font-medium text-slate-600">Inactive</span>
+              <span className="rounded-full bg-stone-200 px-2 py-0.5 text-xs font-medium text-stone-600">Inactive</span>
             )}
           </div>
 
@@ -49,9 +49,9 @@ export default function FeeHistoryPage() {
 
 function Total({ label, amount, highlight = false }) {
   return (
-    <div className="rounded-xl border border-slate-200 bg-white shadow-sm px-4 py-3">
-      <dt className="text-sm text-slate-500">{label}</dt>
-      <dd className={`text-xl font-semibold tabular-nums ${highlight ? 'text-red-700' : 'text-slate-900'}`}>
+    <div className="rounded-lg border border-stone-200 bg-white px-4 py-3">
+      <dt className="text-sm text-stone-500">{label}</dt>
+      <dd className={`text-xl font-semibold tabular-nums ${highlight ? 'text-red-700' : 'text-stone-900'}`}>
         {formatMoney(amount)}
       </dd>
     </div>
@@ -62,13 +62,13 @@ function Total({ label, amount, highlight = false }) {
 function DueBlock({ due }) {
   return (
     <section aria-label={`${formatMonth(due.month)} ${due.batchName}`}
-      className={`rounded-lg border bg-white ${due.overdue ? 'border-red-200' : 'border-slate-200'}`}>
-      <div className={`flex flex-wrap items-start justify-between gap-3 px-4 py-3 ${due.overdue ? 'bg-red-50' : ''}`}>
+      className={`rounded-lg border bg-white ${due.overdue ? 'border-red-200' : 'border-stone-200'}`}>
+      <div className={`flex flex-wrap items-start justify-between gap-3 px-4 py-3 ${due.overdue ? 'bg-red-50/60' : ''}`}>
         <div>
-          <h2 className="font-semibold text-slate-900">{formatMonth(due.month)} · {due.batchName}</h2>
-          <p className="mt-0.5 text-xs text-slate-500">
+          <h2 className="font-semibold text-stone-900">{formatMonth(due.month)} · {due.batchName}</h2>
+          <p className="mt-0.5 text-xs text-stone-500">
             Due by {formatDate(due.dueDate)}
-            {due.overdue && <span className="ml-2 rounded-full bg-red-600 px-2 py-0.5 font-medium text-white">Overdue</span>}
+            {due.overdue && <span className="ml-2 rounded-full bg-red-50 px-2 py-0.5 font-medium text-red-700 ring-1 ring-inset ring-red-200">Overdue</span>}
           </p>
         </div>
         <div className="flex items-center gap-4 text-sm">
@@ -79,13 +79,13 @@ function DueBlock({ due }) {
         </div>
       </div>
 
-      <div className="border-t border-slate-100 px-4 py-3">
+      <div className="border-t border-stone-100 px-4 py-3">
         {due.payments.length === 0 ? (
-          <p className="text-sm text-slate-500">No payments yet.</p>
+          <p className="text-sm text-stone-500">No payments yet.</p>
         ) : (
           <table className="w-full text-left text-sm">
             <caption className="sr-only">Payments for {formatMonth(due.month)} {due.batchName}</caption>
-            <thead className="text-xs text-slate-500">
+            <thead className="text-xs text-stone-500">
               <tr>
                 <th scope="col" className="py-1 font-medium">Receipt</th>
                 <th scope="col" className="py-1 font-medium">Date</th>
@@ -95,7 +95,7 @@ function DueBlock({ due }) {
             </thead>
             <tbody>
               {due.payments.map((payment) => (
-                <tr key={payment.paymentId} className="border-t border-slate-50">
+                <tr key={payment.paymentId} className="border-t border-stone-50">
                   <td className="py-1.5">
                     <Link to={`/receipts/${payment.paymentId}`} className="text-brand-600 hover:underline">
                       {payment.receiptNumber}
@@ -125,8 +125,8 @@ function DueBlock({ due }) {
 function Amount({ label, value, strong = false }) {
   return (
     <div className="text-right">
-      <div className="text-xs text-slate-500">{label}</div>
-      <div className={`tabular-nums ${strong ? 'font-semibold text-slate-900' : ''}`}>{formatMoney(value)}</div>
+      <div className="text-xs text-stone-500">{label}</div>
+      <div className={`tabular-nums ${strong ? 'font-semibold text-stone-900' : ''}`}>{formatMoney(value)}</div>
     </div>
   )
 }

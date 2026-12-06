@@ -35,7 +35,7 @@ export default function BatchesPage() {
   return (
     <div>
       <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900">Batches</h1>
+        <h1 className="text-2xl font-semibold tracking-tight text-stone-900">Batches</h1>
         <button onClick={() => { setNotice(''); setEditing(null) }}
           className="btn-primary">
           New batch
@@ -59,10 +59,10 @@ export default function BatchesPage() {
         )}
         {!loading && !error && data.totalElements > 0 && (
           <>
-            <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-sm">
+            <div className="overflow-x-auto rounded-lg border border-stone-200 bg-white">
               <table className="w-full text-left text-sm">
                 <caption className="sr-only">Batches</caption>
-                <thead className="border-b border-slate-200 bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
+                <thead className="border-b border-stone-200 bg-stone-50 text-xs uppercase tracking-wide text-stone-500">
                   <tr>
                     <th scope="col" className="px-4 py-3 font-medium">Name</th>
                     <th scope="col" className="px-4 py-3 font-medium">Subject</th>
@@ -71,15 +71,15 @@ export default function BatchesPage() {
                     <th scope="col" className="px-4 py-3 text-right font-medium">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100">
+                <tbody className="divide-y divide-stone-100">
                   {data.content.map((batch) => (
-                    <tr key={batch.id} className={batch.active ? '' : 'bg-slate-50 text-slate-400'}>
+                    <tr key={batch.id} className={batch.active ? '' : 'bg-stone-50 text-stone-400'}>
                       <td className="px-4 py-3 font-medium">{batch.name}</td>
                       <td className="px-4 py-3">{batch.subject}</td>
                       <td className="px-4 py-3 text-right tabular-nums">{formatMoney(batch.monthlyFee)}</td>
                       <td className="px-4 py-3">
                         <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${
-                          batch.active ? 'bg-green-100 text-green-700' : 'bg-slate-200 text-slate-600'}`}>
+                          batch.active ? 'bg-green-50 text-green-700 ring-1 ring-inset ring-green-200' : 'bg-stone-100 text-stone-500 ring-1 ring-inset ring-stone-200'}`}>
                           {batch.active ? 'Active' : 'Inactive'}
                         </span>
                       </td>
