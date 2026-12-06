@@ -1,6 +1,7 @@
 import { useCallback, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { getDashboard, getMonthsWithDues } from '../api/reports'
+import BatchBreakdown from '../components/BatchBreakdown'
 import ErrorBanner from '../components/ErrorBanner'
 import LoadingState from '../components/LoadingState'
 import { CheckCircleIcon, ClockIcon, ReceiptIcon } from '../components/icons'
@@ -108,6 +109,8 @@ function MonthSummary({ month }) {
           <Link to="/dues/generate" className="btn-primary mt-4">Generate dues</Link>
         </div>
       )}
+
+      {hasDues && <BatchBreakdown month={month} />}
     </div>
   )
 }

@@ -24,3 +24,9 @@ export async function getMonthsWithDues() {
   const { data } = await client.get('/dues/months')
   return data
 }
+
+/** The month's totals split by batch, most pending first: [{ batchId, batchName, totalDue, collected, pending }]. */
+export async function getDashboardByBatch(month) {
+  const { data } = await client.get('/dashboard/batches', { params: { month } })
+  return data
+}

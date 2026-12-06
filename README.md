@@ -10,7 +10,7 @@ A small web app for a tuition centre to track **monthly fees and pending dues**:
 - **Generate dues** for a chosen month for all active students. Running it twice never creates duplicates
 - **Record payments** (amount, date, mode), including **partial payments**, with a printable **receipt**
 - **Pending dues report** by month, batch and student, with an **overdue highlight**
-- **Dashboard**: total due, collected and pending for the selected month
+- **Dashboard**: total due, collected and pending for the selected month, plus a bar per batch showing which batches still owe
 - **Student fee history** page
 
 ---
@@ -121,6 +121,7 @@ All endpoints except login need `Authorization: Bearer <token>` with the ADMIN r
 | `GET /api/payments/{id}/receipt` | Receipt as at that payment | 200 |
 | `GET /api/reports/pending?month=&batchId=&studentId=&page=&size=` | Dues with something owed, with an overdue flag | 200 |
 | `GET /api/dashboard?month=2026-11` | `{month, totalDue, collected, pending}` | 200 |
+| `GET /api/dashboard/batches?month=2026-11` | Same totals split by batch, most pending first: `[{batchId, batchName, totalDue, collected, pending}]` | 200 |
 
 **Conventions**
 - **Errors** always have the same JSON body: `{timestamp, status, error, message, path}`. 400 validation (the message lists each bad field), 401 no or bad token, 403 wrong role, 404 not found, 405 wrong method, 409 duplicate or business-rule conflict, 500 unexpected (a generic message to the client; details only in the server log).
@@ -209,7 +210,7 @@ erDiagram
 | Page | What it does |
 |---|---|
 | **Login** | A two-panel page (what the app is for, next to the form). Validates the form, shows the server's error. The session is kept in `localStorage`, so **a refresh keeps you signed in**; an expired token sends you back to login |
-| **Dashboard** | Opens on the newest month that has dues; month picker and one-click month shortcuts; due / collected / pending cards, a progress bar, and a link to that month's pending list |
+| **Dashboard** | Opens on the newest month that has dues; month picker and one-click month shortcuts; due / collected / pending cards, a progress bar, a "Fees by batch" card (green collected / red pending per batch, a batch that owes links to the pending list filtered to it), and a link to that month's pending list |
 | **Batches** | List, create, edit, deactivate (with a confirmation) |
 | **Students** | Search by name, create/edit with a batch checklist, deactivate. Closed batches show as grey struck-through chips |
 | **Generate Dues** | Month picker; the result is explained in words ("Created 10 new dues…", "Nothing new… no duplicates were created") |
@@ -254,10 +255,10 @@ erDiagram
 
 ## 8. Tests
 ```bash
-# Backend: 72 tests (JUnit 5 + Mockito). PostgreSQL must be running (docker compose up -d)
+# Backend: 77 tests (JUnit 5 + Mockito). PostgreSQL must be running (docker compose up -d)
 cd backend && ./mvnw test
 
-# Frontend: 30 tests (Vitest + React Testing Library). No servers needed
+# Frontend: 35 tests (Vitest + React Testing Library). No servers needed
 cd frontend && npm test
 ```
 **Backend** (13 test classes): unit tests with Mockito for the business rules, and integration tests against the real database.

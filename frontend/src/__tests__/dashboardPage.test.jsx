@@ -6,12 +6,19 @@ import * as studentsApi from '../api/students'
 import { currentMonth } from '../utils/format'
 import { loginAsAdmin, renderAppAt } from './helpers'
 
-vi.mock('../api/reports', () => ({ getDashboard: vi.fn(), getPendingDues: vi.fn(), getMonthsWithDues: vi.fn() }))
+vi.mock('../api/reports', () => ({ getDashboard: vi.fn(), getPendingDues: vi.fn(), getMonthsWithDues: vi.fn(),
+  getDashboardByBatch: vi.fn() }))
 vi.mock('../api/batches', () => ({ listBatches: vi.fn() }))
 vi.mock('../api/students', () => ({ listStudents: vi.fn() }))
 
 // The seed's November: 13,200 due, 6,400 collected, 6,800 pending
 const november = { month: '2026-11', totalDue: 13200, collected: 6400, pending: 6800 }
+
+// November split by batch (server order: most pending first)
+const novemberBatches = [
+  { batchId: 1, batchName: 'Maths Grade 10', totalDue: 8000, collected: 2000, pending: 6000 },
+  { batchId: 2, batchName: 'Science Grade 9', totalDue: 5200, collected: 5200, pending: 0 },
+]
 
 describe('dashboard page', () => {
   beforeEach(() => {
@@ -19,6 +26,7 @@ describe('dashboard page', () => {
     loginAsAdmin()
     reportsApi.getMonthsWithDues.mockResolvedValue([])   // by default: no month has dues
     reportsApi.getDashboard.mockResolvedValue(november)
+    reportsApi.getDashboardByBatch.mockResolvedValue(novemberBatches)
     reportsApi.getPendingDues.mockResolvedValue({ content: [], page: 0, size: 10, totalElements: 0, totalPages: 0 })
     batchesApi.listBatches.mockResolvedValue({ content: [], page: 0, size: 100, totalElements: 0, totalPages: 0 })
     studentsApi.listStudents.mockResolvedValue({ content: [], page: 0, size: 100, totalElements: 0, totalPages: 0 })
@@ -40,7 +48,7 @@ describe('dashboard page', () => {
     expect(screen.getByText(/6,400\.00/)).toBeTruthy()
     expect(screen.getByText(/6,800\.00/)).toBeTruthy()
     expect(screen.getByText('48% collected')).toBeTruthy()   // 6400 / 13200
-    expect(screen.getByRole('progressbar').getAttribute('aria-valuenow')).toBe('48')
+    expect(screen.getByRole('progressbar', { name: /Share of the month/ }).getAttribute('aria-valuenow')).toBe('48')
     expect(reportsApi.getDashboard).toHaveBeenLastCalledWith('2026-11')
   })
 
@@ -61,7 +69,7 @@ describe('dashboard page', () => {
 
     expect(await screen.findByText('No dues for December 2026')).toBeTruthy()
     expect(screen.getByRole('link', { name: 'Generate dues' }).getAttribute('href')).toBe('/dues/generate')
-    expect(screen.queryByRole('progressbar')).toBeNull()
+    expect(screen.queryAllByRole('progressbar')).toHaveLength(0)
   })
 
   it('says so when every due of the month is collected', async () => {
@@ -130,6 +138,56 @@ describe('dashboard page', () => {
 
     expect(await screen.findByText(/Total due/)).toBeTruthy()
     expect(reportsApi.getDashboard).toHaveBeenCalledWith(currentMonth())
+  })
+
+  it('shows fees by batch: pending amount and percent collected for each batch', async () => {
+    renderAppAt('/')
+    fireEvent.change(await screen.findByLabelText('Month'), { target: { value: '2026-11' } })
+
+    expect(await screen.findByRole('heading', { name: 'Fees by batch' })).toBeTruthy()
+    expect(reportsApi.getDashboardByBatch).toHaveBeenLastCalledWith('2026-11')
+    expect(await screen.findByText('Maths Grade 10')).toBeTruthy()
+    expect(screen.getByText(/6,000\.00 pending/)).toBeTruthy()
+    expect(screen.getByRole('progressbar', { name: 'Maths Grade 10: share collected' }).getAttribute('aria-valuenow')).toBe('25')   // 2000 / 8000
+  })
+
+  it('a fully paid batch says so and is not a link', async () => {
+    renderAppAt('/')
+    fireEvent.change(await screen.findByLabelText('Month'), { target: { value: '2026-11' } })
+
+    expect(await screen.findByText(/Fully paid/)).toBeTruthy()
+    expect(screen.queryByRole('link', { name: 'Science Grade 9' })).toBeNull()
+    expect(screen.getByRole('progressbar', { name: 'Science Grade 9: share collected' }).getAttribute('aria-valuenow')).toBe('100')
+  })
+
+  it('a batch that owes money opens the pending report for that month and batch', async () => {
+    const user = userEvent.setup()
+    renderAppAt('/')
+    fireEvent.change(await screen.findByLabelText('Month'), { target: { value: '2026-11' } })
+
+    await user.click(await screen.findByRole('link', { name: 'Maths Grade 10' }))
+
+    expect(await screen.findByRole('heading', { name: 'Pending dues' })).toBeTruthy()
+    expect(reportsApi.getPendingDues).toHaveBeenCalledWith(expect.objectContaining({ month: '2026-11', batchId: '1' }))
+  })
+
+  it('a failed batch breakdown shows its own error and keeps the totals visible', async () => {
+    reportsApi.getDashboardByBatch.mockRejectedValue({ response: { data: { message: 'Batches unavailable' } } })
+    renderAppAt('/')
+    fireEvent.change(await screen.findByLabelText('Month'), { target: { value: '2026-11' } })
+
+    expect(await screen.findByText('Batches unavailable')).toBeTruthy()
+    expect(screen.getByText(/13,200\.00/)).toBeTruthy()
+  })
+
+  it('does not ask for the batch breakdown when the month has no dues', async () => {
+    reportsApi.getDashboard.mockResolvedValue({ month: '2026-12', totalDue: 0, collected: 0, pending: 0 })
+    renderAppAt('/')
+    fireEvent.change(await screen.findByLabelText('Month'), { target: { value: '2026-12' } })
+
+    await screen.findByText('No dues for December 2026')
+    expect(screen.queryByRole('heading', { name: 'Fees by batch' })).toBeNull()
+    expect(reportsApi.getDashboardByBatch).not.toHaveBeenCalledWith('2026-12')
   })
 })
 

@@ -20,7 +20,11 @@ const selectClass =
 export default function PendingDuesPage() {
   // The dashboard links here with ?month=2026-11 to open the list already filtered to that month
   const [searchParams] = useSearchParams()
-  const [filters, setFilters] = useState({ ...NO_FILTERS, month: searchParams.get('month') ?? '' })
+  const [filters, setFilters] = useState({
+    ...NO_FILTERS,
+    month: searchParams.get('month') ?? '',
+    batchId: searchParams.get('batchId') ?? '',
+  })
   const [page, setPage] = useState(0)
 
   const request = useCallback(
