@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { getDashboard, getMonthsWithDues } from '../api/reports'
 import ErrorBanner from '../components/ErrorBanner'
 import LoadingState from '../components/LoadingState'
+import { CheckCircleIcon, ClockIcon, ReceiptIcon } from '../components/icons'
 import { useApi } from '../hooks/useApi'
 import { currentMonth, formatMonth, formatMoney } from '../utils/format'
 
@@ -25,13 +26,13 @@ export default function DashboardPage() {
     <div>
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold text-slate-900">Dashboard</h1>
+          <h1 className="text-2xl font-bold tracking-tight text-slate-900">Dashboard</h1>
           <p className="mt-1 text-sm text-slate-500">How much is due, collected and still pending, month by month.</p>
         </div>
         <div>
           <label htmlFor="dashboard-month" className="block text-xs font-medium text-slate-600">Month</label>
           <input id="dashboard-month" type="month" value={month} onChange={(e) => setChosenMonth(e.target.value)}
-            className="mt-1 rounded-md border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 focus:outline-none" />
+            className="mt-1 rounded-md border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm focus:border-brand-500 focus:ring-2 focus:ring-brand-200 focus:outline-none" />
         </div>
       </div>
 
@@ -40,9 +41,9 @@ export default function DashboardPage() {
           <span className="text-xs text-slate-500">Months with dues:</span>
           {monthsWithDues.slice(0, MAX_MONTH_SHORTCUTS).map((shortcut) => (
             <button key={shortcut} onClick={() => setChosenMonth(shortcut)} aria-pressed={shortcut === month}
-              className={`rounded-full border px-3 py-1 text-xs font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-300 ${
+              className={`rounded-full border px-3 py-1 text-xs font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-300 ${
                 shortcut === month
-                  ? 'border-indigo-600 bg-indigo-600 text-white'
+                  ? 'border-brand-600 bg-brand-600 text-white'
                   : 'border-slate-300 bg-white text-slate-600 hover:bg-slate-100'}`}>
               {formatMonth(shortcut)}
             </button>
@@ -71,10 +72,12 @@ function MonthSummary({ month }) {
   return (
     <div className="mt-6">
       <dl className="grid gap-4 sm:grid-cols-3">
-        <Card label="Total due" amount={data.totalDue} accent="border-t-indigo-500" />
-        <Card label="Collected" amount={data.collected} accent="border-t-green-500" tone="text-green-700" />
+        <Card label="Total due" amount={data.totalDue} accent="border-t-brand-500" icon={ReceiptIcon} iconStyle="bg-brand-50 text-brand-600" />
+        <Card label="Collected" amount={data.collected} accent="border-t-green-500" tone="text-green-700"
+          icon={CheckCircleIcon} iconStyle="bg-green-50 text-green-600" />
         <Card label="Pending" amount={data.pending} accent={data.pending > 0 ? 'border-t-red-500' : 'border-t-slate-300'}
-          tone={data.pending > 0 ? 'text-red-700' : 'text-slate-900'} />
+          tone={data.pending > 0 ? 'text-red-700' : 'text-slate-900'} icon={ClockIcon}
+          iconStyle={data.pending > 0 ? 'bg-red-50 text-red-600' : 'bg-slate-100 text-slate-500'} />
       </dl>
 
       {hasDues ? (
@@ -109,11 +112,14 @@ function MonthSummary({ month }) {
   )
 }
 
-function Card({ label, amount, accent, tone = 'text-slate-900' }) {
+function Card({ label, amount, accent, icon: CardIcon, iconStyle, tone = 'text-slate-900' }) {
   return (
-    <div className={`rounded-xl border border-t-4 border-slate-200 bg-white px-5 py-4 shadow-sm ${accent}`}>
-      <dt className="text-sm text-slate-500">{label}</dt>
-      <dd className={`mt-1 text-2xl font-semibold tabular-nums ${tone}`}>{formatMoney(amount)}</dd>
+    <div className={`flex items-start justify-between rounded-xl border border-t-4 border-slate-200 bg-white px-5 py-4 shadow-sm ${accent}`}>
+      <div>
+        <dt className="text-sm text-slate-500">{label}</dt>
+        <dd className={`mt-1 text-2xl font-semibold tabular-nums ${tone}`}>{formatMoney(amount)}</dd>
+      </div>
+      <span className={`grid h-10 w-10 place-items-center rounded-lg ${iconStyle}`}><CardIcon className="h-5 w-5" /></span>
     </div>
   )
 }

@@ -15,7 +15,7 @@ const PAGE_SIZE = 10
 const NO_FILTERS = { month: '', batchId: '', studentId: '' }
 
 const selectClass =
-  'w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 focus:outline-none'
+  'w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm focus:border-brand-500 focus:ring-2 focus:ring-brand-200 focus:outline-none'
 
 export default function PendingDuesPage() {
   // The dashboard links here with ?month=2026-11 to open the list already filtered to that month
@@ -44,12 +44,12 @@ export default function PendingDuesPage() {
 
   return (
     <div>
-      <h1 className="text-2xl font-semibold text-slate-900">Pending dues</h1>
+      <h1 className="text-2xl font-bold tracking-tight text-slate-900">Pending dues</h1>
       <p className="mt-1 text-sm text-slate-600">
         Dues that still have something to pay. Rows past their due date (the 10th of the month) are highlighted.
       </p>
 
-      <div className="mt-5 grid gap-3 rounded-lg border border-slate-200 bg-white p-4 sm:grid-cols-4">
+      <div className="mt-5 grid gap-3 rounded-xl border border-slate-200 bg-white shadow-sm p-4 sm:grid-cols-4">
         <div>
           <label htmlFor="filter-month" className="block text-xs font-medium text-slate-600">Month</label>
           <input id="filter-month" type="month" value={filters.month}
@@ -97,10 +97,10 @@ export default function PendingDuesPage() {
         )}
         {!loading && !error && data.totalElements > 0 && (
           <>
-            <div className="overflow-x-auto rounded-lg border border-slate-200 bg-white">
+            <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-sm">
               <table className="w-full text-left text-sm">
                 <caption className="sr-only">Pending dues</caption>
-                <thead className="border-b border-slate-200 bg-slate-50 text-slate-600">
+                <thead className="border-b border-slate-200 bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
                   <tr>
                     <th scope="col" className="px-4 py-3 font-medium">Student</th>
                     <th scope="col" className="px-4 py-3 font-medium">Batch</th>
@@ -133,7 +133,7 @@ export default function PendingDuesPage() {
                       <td className="px-4 py-3"><StatusBadge status={row.status} /></td>
                       <td className="px-4 py-3 text-right whitespace-nowrap">
                         <Link to={`/payments/new?dueId=${row.dueId}`}
-                          className="rounded px-2 py-1 text-indigo-600 hover:bg-indigo-50">Record payment</Link>
+                          className="rounded px-2 py-1 text-brand-600 hover:bg-brand-50">Record payment</Link>
                       </td>
                     </tr>
                   ))}

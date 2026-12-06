@@ -43,7 +43,7 @@ export default function StudentsPage() {
   return (
     <div>
       <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-semibold text-slate-900">Students</h1>
+        <h1 className="text-2xl font-bold tracking-tight text-slate-900">Students</h1>
         <button onClick={() => openForm(null)}
           className="btn-primary">
           New student
@@ -54,7 +54,7 @@ export default function StudentsPage() {
         <label htmlFor="student-search" className="sr-only">Search students by name</label>
         <input id="student-search" type="search" value={search} onChange={(e) => handleSearchChange(e.target.value)}
           placeholder="Search by student name…"
-          className="w-full max-w-sm rounded-md border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 focus:outline-none" />
+          className="w-full max-w-sm rounded-md border border-slate-300 px-3 py-2 text-sm focus:border-brand-500 focus:ring-2 focus:ring-brand-200 focus:outline-none" />
       </div>
 
       {notice && (
@@ -78,10 +78,10 @@ export default function StudentsPage() {
         )}
         {!loading && !error && data.totalElements > 0 && (
           <>
-            <div className="overflow-x-auto rounded-lg border border-slate-200 bg-white">
+            <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-sm">
               <table className="w-full text-left text-sm">
                 <caption className="sr-only">Students</caption>
-                <thead className="border-b border-slate-200 bg-slate-50 text-slate-600">
+                <thead className="border-b border-slate-200 bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
                   <tr>
                     <th scope="col" className="px-4 py-3 font-medium">Student</th>
                     <th scope="col" className="px-4 py-3 font-medium">Parent</th>
@@ -116,9 +116,9 @@ export default function StudentsPage() {
                       </td>
                       <td className="px-4 py-3 text-right whitespace-nowrap">
                         <Link to={`/students/${student.id}/history`}
-                          className="rounded px-2 py-1 text-indigo-600 hover:bg-indigo-50">History</Link>
+                          className="rounded px-2 py-1 text-brand-600 hover:bg-brand-50">History</Link>
                         <button onClick={() => openForm(student)}
-                          className="rounded px-2 py-1 text-indigo-600 hover:bg-indigo-50">Edit</button>
+                          className="rounded px-2 py-1 text-brand-600 hover:bg-brand-50">Edit</button>
                         {student.active && (
                           <button onClick={() => { setNotice(''); setDeactivating(student) }}
                             className="rounded px-2 py-1 text-red-600 hover:bg-red-50">Deactivate</button>
@@ -158,10 +158,10 @@ export default function StudentsPage() {
   )
 }
 
-/** An open batch is an indigo chip. A closed batch is grey and struck through, so it is obvious it will not be billed. */
+/** An open batch is a brand-coloured chip. A closed batch is grey and struck through, so it is obvious it will not be billed. */
 function BatchChip({ batch }) {
   if (batch.active) {
-    return <span className="rounded bg-indigo-50 px-2 py-0.5 text-xs text-indigo-700">{batch.name}</span>
+    return <span className="rounded bg-brand-50 px-2 py-0.5 text-xs text-brand-700">{batch.name}</span>
   }
   return (
     <span title="This batch is inactive: no new dues are generated for it"

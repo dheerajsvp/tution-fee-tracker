@@ -208,7 +208,7 @@ erDiagram
 
 | Page | What it does |
 |---|---|
-| **Login** | Validates the form, shows the server's error. The session is kept in `localStorage`, so **a refresh keeps you signed in**; an expired token sends you back to login |
+| **Login** | A two-panel page (what the app is for, next to the form). Validates the form, shows the server's error. The session is kept in `localStorage`, so **a refresh keeps you signed in**; an expired token sends you back to login |
 | **Dashboard** | Opens on the newest month that has dues; month picker and one-click month shortcuts; due / collected / pending cards, a progress bar, and a link to that month's pending list |
 | **Batches** | List, create, edit, deactivate (with a confirmation) |
 | **Students** | Search by name, create/edit with a batch checklist, deactivate. Closed batches show as grey struck-through chips |
@@ -218,7 +218,7 @@ erDiagram
 | **Receipt** | Printable; the navigation is hidden when printing |
 | **Fee History** | Totals, each month's due with its payments nested under it, links to receipts |
 
-The buttons share three styles defined once in `index.css` (`btn-primary`, `btn-secondary`, `btn-danger`), so every page looks the same. Every page has **loading, empty and error states** (with a Retry button) and validates forms before sending; the server validates again and its message is shown. Private pages sit behind a protected route. In development, Vite forwards `/api` to the backend, so the browser talks to a single origin and no CORS configuration is needed.
+**Look and feel:** the brand colour (a deep teal) and the font (Plus Jakarta Sans, bundled with the app so it needs no internet) are defined once in `index.css`, so restyling the whole app means changing a few lines. The icons are small hand-drawn SVGs in `components/icons.jsx` (no icon library). The buttons share three styles (`btn-primary`, `btn-secondary`, `btn-danger`), so every page looks the same. Every page has **loading, empty and error states** (with a Retry button) and validates forms before sending; the server validates again and its message is shown. Private pages sit behind a protected route. In development, Vite forwards `/api` to the backend, so the browser talks to a single origin and no CORS configuration is needed.
 
 ---
 
@@ -257,7 +257,7 @@ The buttons share three styles defined once in `index.css` (`btn-primary`, `btn-
 # Backend: 72 tests (JUnit 5 + Mockito). PostgreSQL must be running (docker compose up -d)
 cd backend && ./mvnw test
 
-# Frontend: 24 tests (Vitest + React Testing Library). No servers needed
+# Frontend: 30 tests (Vitest + React Testing Library). No servers needed
 cd frontend && npm test
 ```
 **Backend** (13 test classes): unit tests with Mockito for the business rules, and integration tests against the real database.
@@ -268,7 +268,7 @@ cd frontend && npm test
 
 The integration tests **build their own data** (`support/TestData`, rows named `ZZTEST ...` in far-future months) and delete it afterwards, so they pass on a fresh database and on one where you have clicked around. The only seeded data they rely on is the `admin` account. This was checked by deliberately messing up the data before a run, and by planting bugs (removing the overpayment check, the row lock, the `HAVING` filter, the active-student filter and more): each one made a test fail.
 
-**Frontend:** the click-through from Pending dues to the payment page, form validation without calling the server, "pay the full balance" and the receipt, the server's error being shown, the fee history, the dashboard and its links.
+**Frontend:** signing in, the errors, the redirect for logged-out visitors and returning to the page you asked for; the click-through from Pending dues to the payment page, form validation without calling the server, "pay the full balance" and the receipt, the server's error being shown, the fee history, the dashboard and its links.
 
 *Windows note:* do not `import { describe, it } from 'vitest'` in test files. In this setup it loads a second copy of the runner and every suite fails; `vite.config.js` enables Vitest's globals instead.
 

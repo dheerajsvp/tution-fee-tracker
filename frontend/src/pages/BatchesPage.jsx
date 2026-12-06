@@ -35,7 +35,7 @@ export default function BatchesPage() {
   return (
     <div>
       <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-semibold text-slate-900">Batches</h1>
+        <h1 className="text-2xl font-bold tracking-tight text-slate-900">Batches</h1>
         <button onClick={() => { setNotice(''); setEditing(null) }}
           className="btn-primary">
           New batch
@@ -59,10 +59,10 @@ export default function BatchesPage() {
         )}
         {!loading && !error && data.totalElements > 0 && (
           <>
-            <div className="overflow-x-auto rounded-lg border border-slate-200 bg-white">
+            <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-sm">
               <table className="w-full text-left text-sm">
                 <caption className="sr-only">Batches</caption>
-                <thead className="border-b border-slate-200 bg-slate-50 text-slate-600">
+                <thead className="border-b border-slate-200 bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
                   <tr>
                     <th scope="col" className="px-4 py-3 font-medium">Name</th>
                     <th scope="col" className="px-4 py-3 font-medium">Subject</th>
@@ -85,7 +85,7 @@ export default function BatchesPage() {
                       </td>
                       <td className="px-4 py-3 text-right">
                         <button onClick={() => { setNotice(''); setEditing(batch) }}
-                          className="rounded px-2 py-1 text-indigo-600 hover:bg-indigo-50">Edit</button>
+                          className="rounded px-2 py-1 text-brand-600 hover:bg-brand-50">Edit</button>
                         {batch.active && (
                           <button onClick={() => { setNotice(''); setDeactivating(batch) }}
                             className="rounded px-2 py-1 text-red-600 hover:bg-red-50">Deactivate</button>

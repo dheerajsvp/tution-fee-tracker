@@ -83,7 +83,7 @@ function PaymentForm({ dueId }) {
     return (
       <div className="space-y-3">
         <ErrorBanner message={error} onRetry={reload} />
-        <Link to="/dues/pending" className="text-sm text-indigo-600 hover:underline">Back to pending dues</Link>
+        <Link to="/dues/pending" className="text-sm text-brand-600 hover:underline">Back to pending dues</Link>
       </div>
     )
   }
@@ -92,10 +92,10 @@ function PaymentForm({ dueId }) {
 
   return (
     <div className="max-w-xl">
-      <Link to="/dues/pending" className="text-sm text-indigo-600 hover:underline">← Pending dues</Link>
-      <h1 className="mt-2 text-2xl font-semibold text-slate-900">Record payment</h1>
+      <Link to="/dues/pending" className="text-sm text-brand-600 hover:underline">← Pending dues</Link>
+      <h1 className="mt-2 text-2xl font-bold tracking-tight text-slate-900">Record payment</h1>
 
-      <dl className="mt-5 grid grid-cols-2 gap-x-6 gap-y-3 rounded-lg border border-slate-200 bg-white p-5 text-sm">
+      <dl className="mt-5 grid grid-cols-2 gap-x-6 gap-y-3 rounded-xl border border-slate-200 bg-white shadow-sm p-5 text-sm">
         <div><dt className="text-slate-500">Student</dt><dd className="font-medium">{due.studentName}</dd></div>
         <div><dt className="text-slate-500">Batch</dt><dd className="font-medium">{due.batchName}</dd></div>
         <div><dt className="text-slate-500">Month</dt><dd className="font-medium">{formatMonth(due.month)}</dd></div>
@@ -122,7 +122,7 @@ function PaymentForm({ dueId }) {
           This due is fully paid. There is nothing left to record.
         </div>
       ) : (
-        <form onSubmit={handleSubmit} noValidate className="mt-5 space-y-4 rounded-lg border border-slate-200 bg-white p-5">
+        <form onSubmit={handleSubmit} noValidate className="mt-5 space-y-4 rounded-xl border border-slate-200 bg-white shadow-sm p-5">
           {serverError && (
             <div role="alert" className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-700">{serverError}</div>
           )}
@@ -132,7 +132,7 @@ function PaymentForm({ dueId }) {
               onChange={(e) => setField('amount', e.target.value)} error={fieldErrors.amount}
               hint="Partial payments are fine: you can pay the rest later." />
             <button type="button" onClick={() => setField('amount', due.outstanding.toFixed(2))}
-              className="mt-2 text-xs text-indigo-600 hover:underline">
+              className="mt-2 text-xs text-brand-600 hover:underline">
               Pay the full balance ({formatMoney(due.outstanding)})
             </button>
           </div>
@@ -143,7 +143,7 @@ function PaymentForm({ dueId }) {
             <div>
               <label htmlFor="mode" className="block text-sm font-medium text-slate-700">Payment mode</label>
               <select id="mode" value={values.mode} onChange={(e) => setField('mode', e.target.value)}
-                className="mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 focus:outline-none">
+                className="mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm focus:border-brand-500 focus:ring-2 focus:ring-brand-200 focus:outline-none">
                 {PAYMENT_MODES.map((mode) => <option key={mode.value} value={mode.value}>{mode.label}</option>)}
               </select>
             </div>

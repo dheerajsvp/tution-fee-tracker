@@ -16,14 +16,14 @@ export default function FeeHistoryPage() {
 
   return (
     <div>
-      <Link to="/students" className="text-sm text-indigo-600 hover:underline">← Students</Link>
+      <Link to="/students" className="text-sm text-brand-600 hover:underline">← Students</Link>
 
       {loading && <LoadingState label="Loading fee history…" />}
       {!loading && error && <div className="mt-4"><ErrorBanner message={error} onRetry={reload} /></div>}
       {!loading && !error && (
         <>
           <div className="mt-2 flex flex-wrap items-center gap-3">
-            <h1 className="text-2xl font-semibold text-slate-900">Fee history: {history.studentName}</h1>
+            <h1 className="text-2xl font-bold tracking-tight text-slate-900">Fee history: {history.studentName}</h1>
             {!history.active && (
               <span className="rounded-full bg-slate-200 px-2 py-0.5 text-xs font-medium text-slate-600">Inactive</span>
             )}
@@ -49,7 +49,7 @@ export default function FeeHistoryPage() {
 
 function Total({ label, amount, highlight = false }) {
   return (
-    <div className="rounded-lg border border-slate-200 bg-white px-4 py-3">
+    <div className="rounded-xl border border-slate-200 bg-white shadow-sm px-4 py-3">
       <dt className="text-sm text-slate-500">{label}</dt>
       <dd className={`text-xl font-semibold tabular-nums ${highlight ? 'text-red-700' : 'text-slate-900'}`}>
         {formatMoney(amount)}
@@ -97,7 +97,7 @@ function DueBlock({ due }) {
               {due.payments.map((payment) => (
                 <tr key={payment.paymentId} className="border-t border-slate-50">
                   <td className="py-1.5">
-                    <Link to={`/receipts/${payment.paymentId}`} className="text-indigo-600 hover:underline">
+                    <Link to={`/receipts/${payment.paymentId}`} className="text-brand-600 hover:underline">
                       {payment.receiptNumber}
                     </Link>
                   </td>
@@ -112,7 +112,7 @@ function DueBlock({ due }) {
         {due.outstanding > 0 && (
           <div className="mt-3">
             <Link to={`/payments/new?dueId=${due.dueId}`}
-              className="rounded-md border border-indigo-200 px-3 py-1.5 text-sm text-indigo-700 hover:bg-indigo-50">
+              className="rounded-md border border-brand-200 px-3 py-1.5 text-sm text-brand-700 hover:bg-brand-50">
               Record payment
             </Link>
           </div>

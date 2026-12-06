@@ -62,7 +62,7 @@ export default function BatchFormModal({ batch, onClose, onSaved }) {
   }
 
   const inputClass =
-    'mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 focus:outline-none aria-invalid:border-red-500'
+    'mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:border-brand-500 focus:ring-2 focus:ring-brand-200 focus:outline-none aria-invalid:border-red-500'
 
   return (
     <Modal title={isEdit ? 'Edit batch' : 'New batch'} onClose={onClose} busy={saving}>

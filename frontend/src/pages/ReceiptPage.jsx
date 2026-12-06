@@ -19,7 +19,7 @@ export default function ReceiptPage() {
     return (
       <div className="space-y-3">
         <ErrorBanner message={error} onRetry={reload} />
-        <Link to="/dues/pending" className="text-sm text-indigo-600 hover:underline">Back to pending dues</Link>
+        <Link to="/dues/pending" className="text-sm text-brand-600 hover:underline">Back to pending dues</Link>
       </div>
     )
   }

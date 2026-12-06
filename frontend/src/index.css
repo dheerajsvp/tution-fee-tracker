@@ -1,5 +1,25 @@
 @import "tailwindcss";
 
+/*
+ * The app's identity, defined once. Every "brand-*" colour and the font come from here,
+ * so changing the look of the whole app means changing these lines.
+ * Brand colour: a deep teal. brand-600 is dark enough for white text to stay readable.
+ */
+@theme {
+  --font-sans: 'Plus Jakarta Sans Variable', ui-sans-serif, system-ui, 'Segoe UI', Roboto, sans-serif;
+
+  --color-brand-50: #effaf8;
+  --color-brand-100: #d3f3ee;
+  --color-brand-200: #a8e6dd;
+  --color-brand-300: #6fd2c5;
+  --color-brand-400: #39b8a9;
+  --color-brand-500: #1d9d8f;
+  --color-brand-600: #0f766e;
+  --color-brand-700: #0d5f59;
+  --color-brand-800: #0f4c48;
+  --color-brand-900: #0e3f3c;
+}
+
 @layer base {
   body {
     @apply bg-slate-50 text-slate-800 antialiased;
@@ -9,17 +29,17 @@
 /* The look of buttons, defined once so every page matches and every button gets the same keyboard focus ring. */
 @layer components {
   .btn-primary {
-    @apply inline-block rounded-md bg-indigo-600 px-4 py-2 text-center text-sm font-medium text-white shadow-sm transition-colors
-      hover:bg-indigo-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-300 focus-visible:ring-offset-1
+    @apply inline-block rounded-md bg-brand-600 px-4 py-2 text-center text-sm font-semibold text-white shadow-sm transition-colors
+      hover:bg-brand-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-300 focus-visible:ring-offset-1
       disabled:cursor-not-allowed disabled:opacity-60;
   }
   .btn-secondary {
     @apply inline-block rounded-md border border-slate-300 bg-white px-4 py-2 text-center text-sm font-medium text-slate-700 transition-colors
-      hover:bg-slate-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-300 focus-visible:ring-offset-1
+      hover:bg-slate-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-300 focus-visible:ring-offset-1
       disabled:cursor-not-allowed disabled:opacity-50;
   }
   .btn-danger {
-    @apply inline-block rounded-md bg-red-600 px-4 py-2 text-center text-sm font-medium text-white shadow-sm transition-colors
+    @apply inline-block rounded-md bg-red-600 px-4 py-2 text-center text-sm font-semibold text-white shadow-sm transition-colors
       hover:bg-red-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-300 focus-visible:ring-offset-1
       disabled:cursor-not-allowed disabled:opacity-60;
   }
