@@ -55,4 +55,11 @@ public class ReportController {
     public DashboardResponse dashboard(@RequestParam @DateTimeFormat(pattern = "yyyy-MM") YearMonth month) {
         return reportService.dashboard(month);
     }
+
+    /** GET /api/dashboard/batches?month=2026-12: the same totals split by batch, most pending first. */
+    @GetMapping("/dashboard/batches")
+    public List<BatchDashboardRow> dashboardByBatch(
+            @RequestParam @DateTimeFormat(pattern = "yyyy-MM") YearMonth month) {
+        return reportService.dashboardByBatch(month);
+    }
 }

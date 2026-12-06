@@ -35,6 +35,24 @@ class ReportEndpointsTest {
     }
 
     @Test
+    @WithMockUser(roles = "ADMIN")
+    void batchDashboardAnswersWithAListAndNeedsAValidMonth() throws Exception {
+        mockMvc.perform(get("/api/dashboard/batches").param("month", "2097-01"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$").isArray());
+        mockMvc.perform(get("/api/dashboard/batches").param("month", "not-a-month"))
+                .andExpect(status().isBadRequest());
+        mockMvc.perform(get("/api/dashboard/batches"))
+                .andExpect(status().isBadRequest());   // month is required
+    }
+
+    @Test
+    void batchDashboardNeedsALogin() throws Exception {
+        mockMvc.perform(get("/api/dashboard/batches").param("month", "2097-01"))
+                .andExpect(status().isUnauthorized());
+    }
+
+    @Test
     void monthsEndpointNeedsALogin() throws Exception {
         mockMvc.perform(get("/api/dues/months"))
                 .andExpect(status().isUnauthorized());

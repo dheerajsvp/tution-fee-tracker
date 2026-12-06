@@ -119,6 +119,54 @@ class ReportIntegrationTest {
     }
 
     @Test
+    void perBatchDashboardSplitsTheMonthCorrectly() {
+        List<BatchDashboardRow> rows = reportService.dashboardByBatch(MAY);
+
+        assertEquals(2, rows.size());
+        // Batch A: dues 1000 + 1000, one paid in full. Batch B: dues 3 x 500, payments 100 + 100 on one, 500 on another, 100 on the third
+        // (Batch B's due with two payments would be counted twice by a careless join)
+        BatchDashboardRow a = rows.get(0);   // Batch A owes more (1000) than Batch B (700), so it comes first
+        assertEquals(batchA, a.batchId());
+        assertEquals(new BigDecimal("2000.00"), a.totalDue());
+        assertEquals(new BigDecimal("1000.00"), a.collected());
+        assertEquals(new BigDecimal("1000.00"), a.pending());
+        BatchDashboardRow b = rows.get(1);
+        assertEquals(batchB, b.batchId());
+        assertEquals(new BigDecimal("1500.00"), b.totalDue());
+        assertEquals(new BigDecimal("800.00"), b.collected());
+        assertEquals(new BigDecimal("700.00"), b.pending());
+    }
+
+    @Test
+    void perBatchRowsAddUpToTheMainDashboard() {
+        DashboardResponse dashboard = reportService.dashboard(MAY);
+        List<BatchDashboardRow> rows = reportService.dashboardByBatch(MAY);
+
+        assertEquals(dashboard.totalDue(), sum(rows, BatchDashboardRow::totalDue));
+        assertEquals(dashboard.collected(), sum(rows, BatchDashboardRow::collected));
+        assertEquals(dashboard.pending(), sum(rows, BatchDashboardRow::pending));
+    }
+
+    @Test
+    void perBatchDashboardShowsAFullyPaidBatchLastAndAMonthWithoutDuesAsEmpty() {
+        long batchC = data.batch("Batch C", "300.00", true);
+        LocalDate july = LocalDate.of(2098, 7, 1);
+        long paidInFull = data.due(asha, batchC, july, "300.00");
+        data.payment(paidInFull, "300.00", "2098-07-02", "CASH");
+        data.due(bala, batchA, july, "1000.00");   // unpaid
+
+        List<BatchDashboardRow> rows = reportService.dashboardByBatch(YearMonth.of(2098, 7));
+
+        assertEquals(List.of(batchA, batchC), rows.stream().map(BatchDashboardRow::batchId).toList());   // owing batch first
+        assertEquals(new BigDecimal("0.00"), rows.get(1).pending());
+        assertTrue(reportService.dashboardByBatch(YearMonth.of(2097, 1)).isEmpty());
+    }
+
+    private static BigDecimal sum(List<BatchDashboardRow> rows, java.util.function.Function<BatchDashboardRow, BigDecimal> field) {
+        return rows.stream().map(field).reduce(BigDecimal.ZERO, BigDecimal::add);
+    }
+
+    @Test
     void filtersByBatchAndByStudent() {
         // Batch A in May: only Bala's due is unpaid (Asha's is paid in full)
         assertEquals(List.of(balaA), reportService.pendingDues(MAY, batchA, null, 0, 50).content().stream().map(DueRow::dueId).toList());

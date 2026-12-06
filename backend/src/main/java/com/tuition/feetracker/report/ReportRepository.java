@@ -59,6 +59,31 @@ public interface ReportRepository extends Repository<Due, Long> {
     @Query("select sum(p.amount) from Payment p where p.due.month = :month")
     BigDecimal sumPaidForMonth(@Param("month") LocalDate month);
 
+    /** Total of the dues of a month, one row per batch that has dues. */
+    @Query("""
+            select new com.tuition.feetracker.report.BatchAmount(b.id, b.name, sum(d.amount))
+            from Due d
+            join d.batch b
+            where d.month = :month
+            group by b.id, b.name
+            """)
+    List<BatchAmount> sumDueAmountByBatchForMonth(@Param("month") LocalDate month);
+
+    /**
+     * Total paid against the dues of a month, one row per batch that has payments.
+     * Kept as its own query on purpose: joining payments onto dues in the query above would repeat
+     * a due's amount once per payment and inflate the total.
+     */
+    @Query("""
+            select new com.tuition.feetracker.report.BatchAmount(b.id, b.name, sum(p.amount))
+            from Payment p
+            join p.due d
+            join d.batch b
+            where d.month = :month
+            group by b.id, b.name
+            """)
+    List<BatchAmount> sumPaidByBatchForMonth(@Param("month") LocalDate month);
+
     /** One due by id, with the total paid against it. Empty if there is no such due. */
     @Query("""
             select new com.tuition.feetracker.report.DueRecord(

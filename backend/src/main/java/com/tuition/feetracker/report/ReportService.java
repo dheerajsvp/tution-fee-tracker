@@ -4,7 +4,10 @@ import java.math.BigDecimal;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.time.YearMonth;
+import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -56,6 +59,29 @@ public class ReportService {
         BigDecimal totalDue = orZero(reportRepository.sumDueAmountForMonth(firstOfMonth));
         BigDecimal collected = orZero(reportRepository.sumPaidForMonth(firstOfMonth));
         return new DashboardResponse(month, totalDue, collected, totalDue.subtract(collected));
+    }
+
+    /**
+     * The same month split by batch: due, collected and pending for each batch that has dues.
+     * Batches that still owe the most come first, then the rest by name. The rows add up to {@link #dashboard}.
+     */
+    public List<BatchDashboardRow> dashboardByBatch(YearMonth month) {
+        LocalDate firstOfMonth = month.atDay(1);
+        Map<Long, BigDecimal> paidByBatch = new HashMap<>();
+        for (BatchAmount paid : reportRepository.sumPaidByBatchForMonth(firstOfMonth)) {
+            paidByBatch.put(paid.batchId(), paid.amount());
+        }
+
+        return reportRepository.sumDueAmountByBatchForMonth(firstOfMonth).stream()
+                .map(due -> {
+                    BigDecimal totalDue = orZero(due.amount());
+                    BigDecimal collected = orZero(paidByBatch.get(due.batchId()));
+                    return new BatchDashboardRow(due.batchId(), due.batchName(), totalDue, collected,
+                            totalDue.subtract(collected));
+                })
+                .sorted(Comparator.comparing(BatchDashboardRow::pending).reversed()
+                        .thenComparing(BatchDashboardRow::batchName))
+                .toList();
     }
 
     private static BigDecimal orZero(BigDecimal sum) {
