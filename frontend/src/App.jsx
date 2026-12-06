@@ -3,6 +3,7 @@ import AuthProvider from './auth/AuthProvider'
 import ProtectedRoute from './auth/ProtectedRoute'
 import AppLayout from './components/AppLayout'
 import BatchesPage from './pages/BatchesPage'
+import StudentsPage from './pages/StudentsPage'
 import HomePage from './pages/HomePage'
 import LoginPage from './pages/LoginPage'
 
@@ -18,6 +19,7 @@ export default function App() {
             <Route element={<AppLayout />}>
               <Route path="/" element={<HomePage />} />
               <Route path="/batches" element={<BatchesPage />} />
+              <Route path="/students" element={<StudentsPage />} />
             </Route>
           </Route>
 

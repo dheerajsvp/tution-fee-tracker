@@ -1,10 +1,9 @@
 import { useCallback, useState } from 'react'
 import { deactivateBatch, listBatches } from '../api/batches'
-import { getErrorMessage } from '../api/errors'
 import EmptyState from '../components/EmptyState'
 import ErrorBanner from '../components/ErrorBanner'
+import ConfirmModal from '../components/ConfirmModal'
 import LoadingState from '../components/LoadingState'
-import Modal from '../components/Modal'
 import Pagination from '../components/Pagination'
 import { useApi } from '../hooks/useApi'
 import { formatMoney } from '../utils/format'
@@ -106,44 +105,20 @@ export default function BatchesPage() {
         <BatchFormModal batch={editing} onClose={() => setEditing(undefined)} onSaved={handleSaved} />
       )}
       {deactivating && (
-        <ConfirmDeactivateModal batch={deactivating} onClose={() => setDeactivating(null)} onDone={handleDeactivated} />
+        <ConfirmModal
+          title="Deactivate batch?"
+          confirmLabel="Deactivate"
+          busyLabel="Deactivating…"
+          onClose={() => setDeactivating(null)}
+          onConfirm={async () => {
+            await deactivateBatch(deactivating.id)
+            handleDeactivated()
+          }}
+        >
+          <strong>{deactivating.name}</strong> will get no new students and no new dues. Existing dues, payments and
+          enrolments are kept. You can re-activate it later by editing it.
+        </ConfirmModal>
       )}
     </div>
-  )
-}
-
-/** Asks before deactivating. (An in-page dialog, not the browser's confirm() pop-up.) */
-function ConfirmDeactivateModal({ batch, onClose, onDone }) {
-  const [busy, setBusy] = useState(false)
-  const [error, setError] = useState('')
-
-  async function confirm() {
-    setBusy(true)
-    setError('')
-    try {
-      await deactivateBatch(batch.id)
-      onDone()
-    } catch (err) {
-      setError(getErrorMessage(err))
-      setBusy(false)
-    }
-  }
-
-  return (
-    <Modal title="Deactivate batch?" onClose={onClose} busy={busy}>
-      <p className="text-sm text-slate-600">
-        <strong>{batch.name}</strong> will get no new students and no new dues. Existing dues, payments and
-        enrolments are kept. You can re-activate it later by editing it.
-      </p>
-      {error && <div role="alert" className="mt-3 rounded-md bg-red-50 px-3 py-2 text-sm text-red-700">{error}</div>}
-      <div className="mt-5 flex justify-end gap-2">
-        <button onClick={onClose} disabled={busy}
-          className="rounded-md border border-slate-300 px-4 py-2 text-sm hover:bg-slate-100 disabled:opacity-50">Cancel</button>
-        <button onClick={confirm} disabled={busy}
-          className="rounded-md bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-700 disabled:opacity-60">
-          {busy ? 'Deactivating…' : 'Deactivate'}
-        </button>
-      </div>
-    </Modal>
   )
 }

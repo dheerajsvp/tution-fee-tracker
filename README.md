@@ -196,3 +196,11 @@ Stack: React 19 + Vite, **Tailwind CSS v4**, react-router-dom, axios. (The brief
 - **Batches page:** paginated table (10 per page) with name, subject, fee, status; **New batch** and **Edit** use one form modal; **Deactivate** asks first in an in-page dialog (not the browser's `confirm()` pop-up). Inactive rows are greyed, and re-activating is done from the Edit form.
 - **Form validation** runs before anything is sent (required fields, max 100 characters, fee must be 0 or more with at most 2 decimals). The server validates again, and its error message is shown in the form if it rejects the request.
 - **Assumption:** amounts are shown in rupees (`₹`), formatted with `Intl.NumberFormat('en-IN')`, since the centre is in India.
+
+### Students page (done)
+- A paginated table (10 per page): student, parent (name, phone, email), batch chips, status, Edit and Deactivate. Inactive rows are greyed.
+- **Search by name** waits 300 ms after the last key press before asking the server (`useDebouncedValue`), and a new search goes back to page 1. The empty state tells "No students yet" apart from "No student name contains ...".
+- **One form for create and edit** with: student name, parent name, parent phone (7-20 digits, `+`, `-` or spaces), optional parent email, **a checklist of batches (at least one)**, and an Active toggle when editing. Checks run before sending; the server validates again and its message is shown if it rejects the request.
+- **Batch rules match the backend:** an inactive batch cannot be newly joined, so it is disabled in the list. A student who is already in a batch that was closed later keeps it visible, and can untick it.
+- The batch checklist loads up to 100 batches (the backend maximum per page), which is plenty for a small centre. It has its own loading and error state inside the form, and **Save is disabled until batches have loaded**.
+- Deactivating asks first in the shared `components/ConfirmModal.jsx`, which the Batches page now uses too (it replaced a copy-pasted dialog). `components/TextField.jsx` wires a label, an input and its error message together for screen readers.

@@ -5,6 +5,7 @@ import { useAuth } from '../auth/useAuth'
 const NAV_ITEMS = [
   { to: '/', label: 'Home', end: true },
   { to: '/batches', label: 'Batches' },
+  { to: '/students', label: 'Students' },
 ]
 
 /** The frame around every private page: top bar with navigation and Log out, then the page itself. */
