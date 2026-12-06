@@ -187,3 +187,12 @@ Stack: React 19 + Vite, **Tailwind CSS v4**, react-router-dom, axios. (The brief
 - `src/api/errors.js` turns an error into text for the user, using the backend's JSON `message`, or "Cannot reach the server" when there is no response.
 - The login form validates required fields before calling the server, shows the server's error message, and disables the button while signing in.
 - **Dev proxy:** `vite.config.js` forwards `/api` to `http://localhost:8080`, so the browser only ever talks to one origin and the backend needs no CORS configuration in development. (A production deployment would serve the built files and the API from the same origin, or add CORS.)
+
+### App layout and Batches page (done)
+- `components/AppLayout.jsx` is the frame around every private page: top bar with navigation (add a page by adding a line to `NAV_ITEMS`), the username and Log out.
+- **Shared building blocks, used by every page, so each one has loading, empty and error states:** `LoadingState`, `EmptyState`, `ErrorBanner` (with a Retry button), `Modal`, `Pagination`.
+- `hooks/useApi.js` runs a request and returns `{data, loading, error, reload}`. "Loading" is derived (a saved result only counts if it belongs to the current request), so an answer that arrives late is never shown.
+- `api/batches.js` has one small function per backend endpoint, so pages never build URLs.
+- **Batches page:** paginated table (10 per page) with name, subject, fee, status; **New batch** and **Edit** use one form modal; **Deactivate** asks first in an in-page dialog (not the browser's `confirm()` pop-up). Inactive rows are greyed, and re-activating is done from the Edit form.
+- **Form validation** runs before anything is sent (required fields, max 100 characters, fee must be 0 or more with at most 2 decimals). The server validates again, and its error message is shown in the form if it rejects the request.
+- **Assumption:** amounts are shown in rupees (`₹`), formatted with `Intl.NumberFormat('en-IN')`, since the centre is in India.
