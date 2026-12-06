@@ -11,7 +11,7 @@
 cp .env.example .env              # optional, defaults work locally
 docker compose up -d              # PostgreSQL on localhost:5433
 cd backend && ./mvnw spring-boot:run   # API on :8080
-cd frontend && npm install && npm run dev
+cd frontend && npm install && npm run dev   # UI on http://localhost:5173
 ```
 If `JAVA_HOME` points to a missing JDK, set it to a valid JDK 17+ first.
 
@@ -175,3 +175,15 @@ Returns `{month, totalDue, collected, pending}`, where `pending = totalDue - col
 ### Tests
 - `FeeHistoryServiceTest` (Mockito + fixed clock): per-due balance, status, payments and overdue flag, totals across dues, empty history, unknown student 404.
 - `FeeHistoryIntegrationTest` (real database, seed): Aarav's months and batches in order with 700 + 300 against his 1200 Science due, an inactive student keeps their history, and history agrees with the pending report for every seeded student.
+
+## Frontend (Step 10, in progress)
+Stack: React 19 + Vite, **Tailwind CSS v4**, react-router-dom, axios. (The brief allows any UI library; Tailwind was chosen for full control of the look.)
+
+### Login and session (done)
+- `src/auth/session.js` is the only file that touches `localStorage` (key `feetracker.session`, holding `{token, username, role}`). Loading it rejects a corrupt or **expired** token (it reads `exp` from the JWT).
+- `src/auth/AuthProvider.jsx` (with `authContext.js` and the `useAuth` hook) starts its state from `localStorage`, so **a page refresh keeps you logged in**. `login()` calls `POST /api/auth/login`, `logout()` clears the session.
+- `src/auth/ProtectedRoute.jsx` guards the private pages: a logged-out visitor is redirected to `/login` and, after signing in, sent back to the page they wanted.
+- `src/api/client.js` is the one axios instance. It adds `Authorization: Bearer <token>` to every request, and on a 401 (expired or invalid token) it clears the session and goes to the login page. The login request itself is excluded, so a wrong password shows an error instead.
+- `src/api/errors.js` turns an error into text for the user, using the backend's JSON `message`, or "Cannot reach the server" when there is no response.
+- The login form validates required fields before calling the server, shows the server's error message, and disables the button while signing in.
+- **Dev proxy:** `vite.config.js` forwards `/api` to `http://localhost:8080`, so the browser only ever talks to one origin and the backend needs no CORS configuration in development. (A production deployment would serve the built files and the API from the same origin, or add CORS.)
