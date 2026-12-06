@@ -4,6 +4,7 @@ import ProtectedRoute from './auth/ProtectedRoute'
 import AppLayout from './components/AppLayout'
 import BatchesPage from './pages/BatchesPage'
 import GenerateDuesPage from './pages/GenerateDuesPage'
+import PendingDuesPage from './pages/PendingDuesPage'
 import StudentsPage from './pages/StudentsPage'
 import HomePage from './pages/HomePage'
 import LoginPage from './pages/LoginPage'
@@ -22,6 +23,7 @@ export default function App() {
               <Route path="/batches" element={<BatchesPage />} />
               <Route path="/students" element={<StudentsPage />} />
               <Route path="/dues/generate" element={<GenerateDuesPage />} />
+              <Route path="/dues/pending" element={<PendingDuesPage />} />
             </Route>
           </Route>
 

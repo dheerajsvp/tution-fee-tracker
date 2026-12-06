@@ -217,3 +217,11 @@ Stack: React 19 + Vite, **Tailwind CSS v4**, react-router-dom, axios. (The brief
 - No confirmation dialog: the action is idempotent, so running it twice cannot do harm, and the page text says so.
 - The "skipped" count includes dues that already existed and enrolments in free (fee 0) batches. Inactive students and inactive batches are not counted at all, because they are never considered.
 - Server errors (for example an invalid month) are shown in a red banner. The button shows "Generating…" and is disabled while the request runs.
+
+### Pending Dues report page (done)
+- Shows `GET /api/reports/pending`: student, batch, month, due date, due, paid, outstanding and status. Only dues with something outstanding are listed, 10 per page.
+- **Filters:** month (empty means all months), batch and student, plus **Clear filters**. Changing a filter goes back to page 1. The batch and student dropdowns load up to 100 options each (the backend's maximum page size), which is plenty for one centre. A very large centre would need a searchable picker.
+- **Overdue rows** (still owed and past the 10th of the month) get a red tint, a red outstanding amount **and an "Overdue" label**, so the meaning does not rely on colour alone.
+- `components/StatusBadge.jsx` shows Pending, Partial or Paid. The fee history page reuses it.
+- Empty states tell apart "No pending dues match these filters" from "Nothing is pending". Loading and error states (with Retry) are the shared components.
+- Links to record a payment and to the student's history are added when those pages exist.
