@@ -210,3 +210,10 @@ Stack: React 19 + Vite, **Tailwind CSS v4**, react-router-dom, axios. (The brief
 - On the Students page an open batch is an indigo chip. A **closed batch is a grey, struck-through chip marked "inactive"**, so it is obvious it will not be billed.
 - An **active student whose batches are all closed** gets the note "No active batches, so no dues will be generated". Inactive students do not get it, because their grey row already says so.
 - A student's row is only greyed when the **student** is inactive. Closing a batch never changes its students, it only stops new enrolments and new dues for that batch.
+
+### Generate Dues page (done)
+- Pick a month with the browser's month picker (`<input type="month">`, its value is already the `2026-12` format the API wants) and press **Generate dues**. It calls `POST /api/dues/generate?month=...`.
+- **The result is shown in plain words, not as raw JSON:** "Created 10 new dues for December 2026", or "Nothing new for December 2026: all 10 dues already exist (or belong to free batches). No duplicates were created." when it is run again, or "No dues to generate... no active students in active batches" when nothing qualifies.
+- No confirmation dialog: the action is idempotent, so running it twice cannot do harm, and the page text says so.
+- The "skipped" count includes dues that already existed and enrolments in free (fee 0) batches. Inactive students and inactive batches are not counted at all, because they are never considered.
+- Server errors (for example an invalid month) are shown in a red banner. The button shows "Generating…" and is disabled while the request runs.

@@ -6,6 +6,7 @@ const NAV_ITEMS = [
   { to: '/', label: 'Home', end: true },
   { to: '/batches', label: 'Batches' },
   { to: '/students', label: 'Students' },
+  { to: '/dues/generate', label: 'Generate Dues' },
 ]
 
 /** The frame around every private page: top bar with navigation and Log out, then the page itself. */
