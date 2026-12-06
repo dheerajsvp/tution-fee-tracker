@@ -11,7 +11,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 
 import com.tuition.feetracker.due.DueStatus;
-import com.tuition.feetracker.report.PendingDueRow;
+import com.tuition.feetracker.report.DueRow;
 import com.tuition.feetracker.report.ReportService;
 import com.tuition.feetracker.student.FeeHistoryResponse.DueEntry;
 
@@ -62,7 +62,7 @@ class FeeHistoryIntegrationTest {
         for (long studentId = 1; studentId <= 8; studentId++) {
             BigDecimal fromHistory = feeHistoryService.feeHistory(studentId).totalOutstanding();
             BigDecimal fromReport = reportService.pendingDues(null, null, studentId, 0, 100).content().stream()
-                    .map(PendingDueRow::outstanding).reduce(BigDecimal.ZERO, BigDecimal::add).setScale(2);
+                    .map(DueRow::outstanding).reduce(BigDecimal.ZERO, BigDecimal::add).setScale(2);
 
             assertEquals(fromReport, fromHistory, "student " + studentId + ": history and pending report must agree");
         }

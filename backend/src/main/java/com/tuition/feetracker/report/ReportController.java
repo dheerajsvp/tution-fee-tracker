@@ -5,6 +5,7 @@ import java.time.YearMonth;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -27,13 +28,19 @@ public class ReportController {
 
     /** GET /api/reports/pending?month=2026-11&batchId=1&studentId=3&page=0&size=20 (all filters optional) */
     @GetMapping("/reports/pending")
-    public PageResponse<PendingDueRow> pendingDues(
+    public PageResponse<DueRow> pendingDues(
             @RequestParam(required = false) @DateTimeFormat(pattern = "yyyy-MM") YearMonth month,
             @RequestParam(required = false) Long batchId,
             @RequestParam(required = false) Long studentId,
             @RequestParam(defaultValue = "0") @Min(0) int page,
             @RequestParam(defaultValue = "20") @Min(1) @Max(100) int size) {
         return reportService.pendingDues(month, batchId, studentId, page, size);
+    }
+
+    /** GET /api/dues/5: one due with its current outstanding balance. */
+    @GetMapping("/dues/{id}")
+    public DueRow dueDetails(@PathVariable Long id) {
+        return reportService.dueDetails(id);
     }
 
     /** GET /api/dashboard?month=2026-12 */

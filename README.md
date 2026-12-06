@@ -225,3 +225,14 @@ Stack: React 19 + Vite, **Tailwind CSS v4**, react-router-dom, axios. (The brief
 - `components/StatusBadge.jsx` shows Pending, Partial or Paid. The fee history page reuses it.
 - Empty states tell apart "No pending dues match these filters" from "Nothing is pending". Loading and error states (with Retry) are the shared components.
 - Links to record a payment and to the student's history are added when those pages exist.
+
+### Record Payment and Receipt pages (done)
+**New backend endpoint: `GET /api/dues/{id}`** returns one due with its current balance (student, batch, month, due date, due, paid, outstanding, status, overdue). It exists so the payment form always shows the balance **computed by the server, right now**, instead of a number passed along from the report (which a page refresh would lose, or which could be stale). It uses the same SQL and the same `DueBalance` rule as the report. Unknown id gives 404. For this, `PendingDueRow`/`PendingDueRecord` were renamed `DueRow`/`DueRecord`, because they now describe any due, including a fully paid one.
+
+- **Record payment** (`/payments/new?dueId=5`) is opened with the **Record payment** link on each Pending dues row. It shows the due (student, batch, month, due date, amounts, status, overdue) and the outstanding balance, then a form: amount, payment date (cannot be in the future) and mode (Cash, UPI, Card, Bank transfer). **Pay the full balance** fills in the exact outstanding amount.
+- **Partial payments are fine.** The form refuses an amount that is 0, has more than 2 decimals or is more than the outstanding balance, but the **server decides**: if it still answers 409 (for example another payment was recorded meanwhile), its message is shown and the due is reloaded so the balance on screen is current.
+- A due that is already fully paid shows "nothing left to record" and no form. Opening the page without a `dueId` explains how to get there.
+- **Receipt** (`/receipts/{id}`) is shown right after a payment is saved, and can be opened again later: receipt number, date, student, batch, month, mode, amount paid, total due, paid so far, balance remaining and status. It shows the due **as it was at that payment**, so an old receipt does not change when later payments arrive. **Print receipt** uses the browser's print dialog, and the navigation bar and buttons are hidden when printing.
+
+### Tests added for the new endpoint
+`ReportServiceTest` (a partly paid due shows the right balance, a fully paid one is `PAID`, never overdue, unknown id gives 404) and `ReportIntegrationTest` (the seeded paid, partial and untouched dues, and an unknown id). Backend total: 66 tests.

@@ -22,3 +22,22 @@ export function formatDate(isoDate) {
   const [year, month, day] = isoDate.split('-').map(Number)
   return new Intl.DateTimeFormat('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(year, month - 1, day))
 }
+
+/** Today as "2026-12-06" (local date): the format of <input type="date"> and of the API. */
+export function today() {
+  const now = new Date()
+  const month = String(now.getMonth() + 1).padStart(2, '0')
+  const day = String(now.getDate()).padStart(2, '0')
+  return `${now.getFullYear()}-${month}-${day}`
+}
+
+export const PAYMENT_MODES = [
+  { value: 'CASH', label: 'Cash' },
+  { value: 'UPI', label: 'UPI' },
+  { value: 'CARD', label: 'Card' },
+  { value: 'BANK', label: 'Bank transfer' },
+]
+
+export function formatMode(mode) {
+  return PAYMENT_MODES.find((option) => option.value === mode)?.label ?? mode
+}

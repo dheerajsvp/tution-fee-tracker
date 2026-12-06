@@ -11,6 +11,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.tuition.feetracker.common.PageResponse;
+import com.tuition.feetracker.common.ResourceNotFoundException;
 
 @Service
 @Transactional(readOnly = true)
@@ -25,12 +26,19 @@ public class ReportService {
     }
 
     /** Dues with something still owed. month, batchId and studentId are optional filters. */
-    public PageResponse<PendingDueRow> pendingDues(YearMonth month, Long batchId, Long studentId, int page, int size) {
+    public PageResponse<DueRow> pendingDues(YearMonth month, Long batchId, Long studentId, int page, int size) {
         LocalDate firstOfMonth = month == null ? null : month.atDay(1);
-        Page<PendingDueRecord> records = reportRepository.findPendingDues(firstOfMonth, batchId, studentId,
+        Page<DueRecord> records = reportRepository.findPendingDues(firstOfMonth, batchId, studentId,
                 PageRequest.of(page, size));
         LocalDate today = LocalDate.now(clock);
-        return PageResponse.from(records, record -> PendingDueRow.of(record, today));
+        return PageResponse.from(records, record -> DueRow.of(record, today));
+    }
+
+    /** One due with its current balance (used to show how much is still owed before taking a payment). */
+    public DueRow dueDetails(Long dueId) {
+        DueRecord record = reportRepository.findDueById(dueId)
+                .orElseThrow(() -> new ResourceNotFoundException("Due not found: " + dueId));
+        return DueRow.of(record, LocalDate.now(clock));
     }
 
     /**

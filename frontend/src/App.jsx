@@ -5,6 +5,8 @@ import AppLayout from './components/AppLayout'
 import BatchesPage from './pages/BatchesPage'
 import GenerateDuesPage from './pages/GenerateDuesPage'
 import PendingDuesPage from './pages/PendingDuesPage'
+import ReceiptPage from './pages/ReceiptPage'
+import RecordPaymentPage from './pages/RecordPaymentPage'
 import StudentsPage from './pages/StudentsPage'
 import HomePage from './pages/HomePage'
 import LoginPage from './pages/LoginPage'
@@ -24,6 +26,8 @@ export default function App() {
               <Route path="/students" element={<StudentsPage />} />
               <Route path="/dues/generate" element={<GenerateDuesPage />} />
               <Route path="/dues/pending" element={<PendingDuesPage />} />
+              <Route path="/payments/new" element={<RecordPaymentPage />} />
+              <Route path="/receipts/:id" element={<ReceiptPage />} />
             </Route>
           </Route>
 

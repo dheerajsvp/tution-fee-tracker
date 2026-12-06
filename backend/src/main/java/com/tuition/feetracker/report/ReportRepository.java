@@ -2,6 +2,7 @@ package com.tuition.feetracker.report;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.Optional;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -23,7 +24,7 @@ public interface ReportRepository extends Repository<Due, Long> {
      * Uses the indexes on dues(month), dues(batch_id), dues(student_id) and payments(due_id).
      */
     @Query(value = """
-            select new com.tuition.feetracker.report.PendingDueRecord(
+            select new com.tuition.feetracker.report.DueRecord(
                    d.id, s.id, s.name, b.id, b.name, d.month, d.amount, sum(p.amount))
             from Due d
             join d.student s
@@ -44,7 +45,7 @@ public interface ReportRepository extends Repository<Due, Long> {
               and (cast(:studentId as long) is null or d.student.id = :studentId)
               and d.amount > coalesce((select sum(p.amount) from Payment p where p.due = d), 0)
             """)
-    Page<PendingDueRecord> findPendingDues(@Param("month") LocalDate month,
+    Page<DueRecord> findPendingDues(@Param("month") LocalDate month,
                                            @Param("batchId") Long batchId,
                                            @Param("studentId") Long studentId,
                                            Pageable pageable);
@@ -56,4 +57,17 @@ public interface ReportRepository extends Repository<Due, Long> {
     /** Total paid against the dues of a month (null if nothing was paid). */
     @Query("select sum(p.amount) from Payment p where p.due.month = :month")
     BigDecimal sumPaidForMonth(@Param("month") LocalDate month);
+
+    /** One due by id, with the total paid against it. Empty if there is no such due. */
+    @Query("""
+            select new com.tuition.feetracker.report.DueRecord(
+                   d.id, s.id, s.name, b.id, b.name, d.month, d.amount, sum(p.amount))
+            from Due d
+            join d.student s
+            join d.batch b
+            left join Payment p on p.due = d
+            where d.id = :dueId
+            group by d.id, s.id, s.name, b.id, b.name, d.month, d.amount
+            """)
+    Optional<DueRecord> findDueById(@Param("dueId") Long dueId);
 }

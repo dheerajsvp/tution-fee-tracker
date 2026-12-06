@@ -1,4 +1,5 @@
 import { useCallback, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { listBatches } from '../api/batches'
 import { getPendingDues } from '../api/reports'
 import { listStudents } from '../api/students'
@@ -107,6 +108,7 @@ export default function PendingDuesPage() {
                     <th scope="col" className="px-4 py-3 text-right font-medium">Paid</th>
                     <th scope="col" className="px-4 py-3 text-right font-medium">Outstanding</th>
                     <th scope="col" className="px-4 py-3 font-medium">Status</th>
+                    <th scope="col" className="px-4 py-3 text-right font-medium">Action</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
@@ -127,6 +129,10 @@ export default function PendingDuesPage() {
                         {formatMoney(row.outstanding)}
                       </td>
                       <td className="px-4 py-3"><StatusBadge status={row.status} /></td>
+                      <td className="px-4 py-3 text-right whitespace-nowrap">
+                        <Link to={`/payments/new?dueId=${row.dueId}`}
+                          className="rounded px-2 py-1 text-indigo-600 hover:bg-indigo-50">Record payment</Link>
+                      </td>
                     </tr>
                   ))}
                 </tbody>
