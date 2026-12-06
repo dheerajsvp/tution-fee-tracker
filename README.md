@@ -236,3 +236,13 @@ Stack: React 19 + Vite, **Tailwind CSS v4**, react-router-dom, axios. (The brief
 
 ### Tests added for the new endpoint
 `ReportServiceTest` (a partly paid due shows the right balance, a fully paid one is `PAID`, never overdue, unknown id gives 404) and `ReportIntegrationTest` (the seeded paid, partial and untouched dues, and an unknown id). Backend total: 66 tests.
+
+### Frontend tests
+```bash
+cd frontend && npm test
+```
+Vitest + React Testing Library run the real pages in a simulated browser (jsdom), with the backend replaced by fakes, so no servers are needed. `src/__tests__/recordPaymentFlow.test.jsx` covers the click-through from Pending dues to the payment page (it must open that due's payment page, not the home page), validation without calling the server, "Pay the full balance" and the receipt opening after saving, the server's error message being shown, a fully paid due showing no form, and the page explaining itself when no due is chosen. (The brief lists React Testing Library as optional.)
+
+Note for contributors on Windows: do not `import { describe, it, expect } from 'vitest'` in test files. In this setup that loads a second copy of the runner and every suite fails with "Cannot read properties of undefined (reading 'config')". `vite.config.js` sets `globals: true`, so `describe`, `it`, `expect` and `vi` are available without importing them.
+
+`App.jsx` now exports `AppRoutes` (the pages and the login guard) separately from `App` (which wraps it in the browser router), so tests can render the same routes inside a `MemoryRouter`.

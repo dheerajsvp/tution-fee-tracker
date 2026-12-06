@@ -11,29 +11,36 @@ import StudentsPage from './pages/StudentsPage'
 import HomePage from './pages/HomePage'
 import LoginPage from './pages/LoginPage'
 
+/** All the pages and which ones need a login. Kept separate from the router so tests can wrap it in a MemoryRouter. */
+export function AppRoutes() {
+  return (
+    <AuthProvider>
+      <Routes>
+        <Route path="/login" element={<LoginPage />} />
+
+        {/* Everything inside here needs a logged-in user */}
+        <Route element={<ProtectedRoute />}>
+          <Route element={<AppLayout />}>
+            <Route path="/" element={<HomePage />} />
+            <Route path="/batches" element={<BatchesPage />} />
+            <Route path="/students" element={<StudentsPage />} />
+            <Route path="/dues/generate" element={<GenerateDuesPage />} />
+            <Route path="/dues/pending" element={<PendingDuesPage />} />
+            <Route path="/payments/new" element={<RecordPaymentPage />} />
+            <Route path="/receipts/:id" element={<ReceiptPage />} />
+          </Route>
+        </Route>
+
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </AuthProvider>
+  )
+}
+
 export default function App() {
   return (
     <BrowserRouter>
-      <AuthProvider>
-        <Routes>
-          <Route path="/login" element={<LoginPage />} />
-
-          {/* Everything inside here needs a logged-in user */}
-          <Route element={<ProtectedRoute />}>
-            <Route element={<AppLayout />}>
-              <Route path="/" element={<HomePage />} />
-              <Route path="/batches" element={<BatchesPage />} />
-              <Route path="/students" element={<StudentsPage />} />
-              <Route path="/dues/generate" element={<GenerateDuesPage />} />
-              <Route path="/dues/pending" element={<PendingDuesPage />} />
-              <Route path="/payments/new" element={<RecordPaymentPage />} />
-              <Route path="/receipts/:id" element={<ReceiptPage />} />
-            </Route>
-          </Route>
-
-          <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
-      </AuthProvider>
+      <AppRoutes />
     </BrowserRouter>
   )
 }
