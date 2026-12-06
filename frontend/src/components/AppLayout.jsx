@@ -27,10 +27,7 @@ export default function AppLayout() {
         <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 py-3">
           <div className="flex items-center gap-2.5">
             <BrandMark />
-            <div className="leading-tight">
-              <span className="block text-base font-semibold text-slate-900">Fee Tracker</span>
-              <span className="block text-xs text-slate-500">Tuition centre</span>
-            </div>
+            <span className="text-base font-semibold text-slate-900">Fee Tracker</span>
           </div>
 
           {/* On small screens the menu moves to its own row and scrolls sideways if it does not fit */}
